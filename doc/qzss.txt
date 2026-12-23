@@ -350,7 +350,6 @@ not part of the API.
   EnumMember from the syntax node at the symbol name. Symbols are re-sorted
   into source order.
 - One outline (sidebar or float) per tabpage.
-- The float does not resize to its content; it uses the configured size.
 - `request_symbols()` cancel() drops the callback; the computation (and its
   LSP request) still completes and updates the cache.
 
@@ -361,8 +360,9 @@ Set `layout.mode = "float"` (or use |:QzssFloat|) to show the outline in a
 floating window. Options (defaults): >lua
     require("qzss").setup({ layout = { mode = "float", float = {
       relative = "editor",   -- "editor" | "win" (the source window)
+      fit = true,            -- shrink to the outline; false: fixed size
       width = 0.5,           -- cells (>= 1) or fraction (0 < x < 1)
-      height = 0.8,
+      height = 0.8,          -- with fit: the largest size
       position = "center",   -- center top bottom left right top-left
                              -- top-right bottom-left bottom-right
       row = nil, col = nil,  -- explicit top-left, overrides position
@@ -379,6 +379,17 @@ tabline/statusline/cmdline, or the source window for relative = "win"), so
 on a narrow terminal the float always fits; fitting wins over min_*. The
 float is re-placed on |VimResized|, |TabEnter| and (relative = "win")
 |WinResized|. Invalid values make setup() raise "qzss: invalid option".
+
+With `fit = true` (default) the float is only as large as its content:
+width/height are the upper bounds and min_width/min_height the lower
+bounds. The height is the number of visible rows. The width is the widest
+row of the whole outline in any fold state (and the title/footer), so it
+changes when the symbols or the filter change, never when you fold. The top
+edge stays where the float at its full height would start, so folding only
+moves the bottom edge; with a "bottom" position the bottom edge stays
+instead. Horizontally the fitted float is aligned by `position`. Message
+rows ("qzss: no symbols", errors) wrap. `fit = false` always uses
+width x height.
 
 An explicitly supplied global close_on_jump is inherited by floats unless
 layout.float.close_on_jump is also supplied. The float option accepts true,

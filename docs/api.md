@@ -76,7 +76,8 @@ require("qzss").setup({ layout = {   -- these are the defaults
   position = "right", width = 36, max_width = 64,   -- sidebar (unchanged)
   float = {
     relative = "editor",       -- "editor" | "win" (the source window)
-    width = 0.5, height = 0.8, -- content size: cells (>= 1) or a fraction (0 < x < 1) of the reference
+    fit = true,                -- shrink to the outline; false: always width x height
+    width = 0.5, height = 0.8, -- largest content size: cells (>= 1) or a fraction (0 < x < 1) of the reference
     position = "center",       -- center | top | bottom | left | right | top-left | top-right | bottom-left | bottom-right
     row = nil, col = nil,      -- explicit top-left (cells or fraction); overrides position
     min_width = 20, max_width = nil, min_height = 5, max_height = nil,
@@ -94,9 +95,11 @@ How the float is sized and placed:
 
 - **Reference area.** With `relative = "editor"`, it is the editor grid without the tabline, the global/last statusline and the command line. With `relative = "win"`, it is the source window, and the float moves when that window is resized (`WinResized`). If that window closes, the view uses another normal window in the same tab (preferring the same buffer), or closes when none remains. A focused float keeps focus while it is reanchored.
 - **Size.** `width`/`height` are the content size, without the border. A value `>= 1` is a number of cells (floored). A value in `(0, 1)` is a fraction of the reference. The size is first limited to `[min_*, max_*]`, which accept cells or fractions too. Then it is limited to what fits inside the reference with the border, and it is never less than 1. **On a narrow terminal, fitting wins over `min_*`.**
+- **Fit to content.** With `fit = true` (default) that size is the upper bound and the float is only as large as its content, never smaller than `min_width` x `min_height`. The height is the number of visible rows (plus the winbar row with `border = "none"`). The width is the widest row of the whole outline in any fold state, plus one cell, and at least the title/footer width. So the width changes when the symbols, the filter or the options change, and never when a node is folded or unfolded. Message rows (`qzss: no symbols`, errors) wrap, and the height follows the wrapped text. The float is resized when the outline is rendered and when the reference area changes, not on cursor moves. `fit = false` always uses `width` x `height`.
+- **No jitter.** The top edge is where the float at its upper-bound height would start, so folding moves only the bottom edge and the title stays put. With a `bottom*` position the bottom edge is fixed and the float grows upwards. Horizontally the fitted width is aligned by `position` (`center` stays centered, `left`/`right` stay flush). An explicit `row` is clamped with the upper-bound height, `col` with the fitted width.
 - **Position.** `position` aligns the float inside the reference. `row`/`col` override it and are clamped so the float stays on screen. The float is re-placed on `VimResized`, on `TabEnter` and whenever its title changes.
 - **Title and footer.** With a border, the title shows `qzss · <file>` (or your string). The footer shows the source, the active filter and `? help`. With `border = "none"`, a winbar shows the file instead.
-- **Validation.** `setup()` raises `qzss: invalid option layout...` for an unknown mode, relative, position, a non-positive size, or `winblend` outside 0..100. The previous configuration stays active.
+- **Validation.** `setup()` raises `qzss: invalid option layout...` for an unknown mode, relative, position, a non-positive size, a non-boolean `fit`, or `winblend` outside 0..100. The previous configuration stays active.
 
 An explicitly supplied global `close_on_jump` also applies to the float unless you supply a `layout.float.close_on_jump` override. The float-specific value accepts `true`, `false`, or `"global"`. With neither setting supplied, the sidebar stays open on jump and the float closes. Lua table fields set to `nil` are absent; use `"global"` when you need explicit inheritance.
 

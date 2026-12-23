@@ -101,7 +101,7 @@ Keys in the outline, sidebar or float (press `?` to see them):
 | `q` | Close (in the float `<Esc>` closes too) |
 | `?` | Key help |
 
-The outline follows the source cursor. Its title bar (the float's border title and footer) shows the file, the source in use, and an active filter. On a narrow terminal the sidebar shrinks so the source keeps at least half the width, or all but 30 columns. The float always fits on screen and follows terminal resizes. When you `:q` the last source window, the outline closes too, so Neovim exits (or the tab closes) as usual. Full reference: `:help qzss`.
+The outline follows the source cursor. Its title bar (the float's border title and footer) shows the file, the source in use, and an active filter. On a narrow terminal the sidebar shrinks so the source keeps at least half the width, or all but 30 columns. The float is as large as its rows need, always fits on screen and follows terminal resizes. When you `:q` the last source window, the outline closes too, so Neovim exits (or the tab closes) as usual. Full reference: `:help qzss`.
 
 ## Configuration
 
@@ -198,7 +198,7 @@ require("qzss").setup({ detail_source = "lsp" })
 
 ### Float layout
 
-The float is sized and placed relative to the editor (or to the source window with `relative = "win"`). Sizes are cells (`>= 1`) or fractions (`0 < x < 1`). They are limited to `min_*`/`max_*` and then to what fits, so the float always fits a small terminal. It follows `VimResized`. Full option list: [docs/api.md#layout-sidebar-and-float](docs/api.md#layout-sidebar-and-float) or `:help qzss-float`.
+The float is sized and placed relative to the editor (or to the source window with `relative = "win"`). It shrinks to its content: `width`/`height` are the largest it gets, `min_width`/`min_height` the smallest. Folding only moves the bottom edge; the width covers every row, folded or not, so it changes only when the symbols do. `fit = false` keeps the float at `width` x `height`. Sizes are cells (`>= 1`) or fractions (`0 < x < 1`). They are limited to `min_*`/`max_*` and then to what fits, so the float always fits a small terminal. It follows `VimResized`. Full option list: [docs/api.md#layout-sidebar-and-float](docs/api.md#layout-sidebar-and-float) or `:help qzss-float`.
 
 ```lua
 require("qzss").setup({
@@ -294,7 +294,6 @@ end)
 - Only the first attached LSP client that supports `documentSymbol` is queried. Tree-sitter stays the authority for structure when both sources are available.
 - **LSP-only mode** (`backends = { "lsp" }`, or a filetype without a parser): kinds come from the server's `SymbolKind`. typescript-language-server reports a `type` alias as Variable and enum members as Constant. If the TypeScript/TSX Tree-sitter parser is installed, qzss uses it to restore TypeAlias, Interface and EnumMember. Without the parser, those symbols appear as `var` and `const`. Signatures are whatever `DocumentSymbol.detail` provides (often empty for tsserver). Symbols are re-sorted into source order.
 - One outline (sidebar or float) per tab page. It follows the current file buffer.
-- The float has a fixed configured size. It does not shrink to its content like the sidebar does.
 - Only the first LSP client with `documentSymbol` is asked, with an 8 s timeout. `cancel()` of a symbol request drops your callback, but the computation still finishes and fills the cache.
 - This is not a drop-in replacement for aerial.nvim. There is no built-in Telescope/Snacks/lualine integration and no extra languages. The [Lua API](docs/api.md) makes such integrations a few lines each (a `vim.ui.select` picker and a statusline breadcrumb are documented and tested).
 
