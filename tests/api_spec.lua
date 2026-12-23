@@ -130,6 +130,53 @@ do
   T.same(r, { width = 10, height = 2, row = 0, col = 0 }, "tiny 12x4: clamped to what fits inside the border")
   r = g(vim.tbl_extend("force", d, { border = "none" }), { width = 3, height = 1 })
   T.same(r, { width = 3, height = 1, row = 0, col = 0 }, "border none uses the whole area, never < 1")
+
+  -- fit to content: width/height are the upper bounds, min_* the lower bounds
+  local R = { width = 120, height = 38 }
+  local function with(o)
+    return vim.tbl_extend("force", d, o)
+  end
+  r = g(d, R, { width = 34, height = 12 })
+  T.same(r, { width = 34, height = 12, row = 3, col = 42 }, "fit: short content shrinks; top edge where the 0.8 box starts, centered by its own width")
+  T.eq(g(d, R, { width = 34, height = 3 }).row, 3, "fit: fewer rows (fold) keep the top edge")
+  T.eq(g(d, R, { width = 34, height = 30 }).row, 3, "fit: more rows (unfold) keep the top edge")
+  r = g(d, R, { width = 34, height = 3 })
+  T.eq(r.width .. "x" .. r.height, "34x5", "fit: min_height is the lower bound")
+  r = g(d, R, { width = 8, height = 12 })
+  T.eq(r.width .. "x" .. r.height .. "@" .. r.col, "20x12@49", "fit: min_width is the lower bound")
+  r = g(d, R, { width = 200, height = 500 })
+  T.same(r, g(d, R), "fit: content larger than the bounds gives the configured size and place")
+  r = g(d, R, { width = 10, height = 12, chrome_width = 28, chrome_height = 1 })
+  T.eq(r.width .. "x" .. r.height, "28x13", "fit: title/footer width and winbar row are counted")
+  r = g(d, R, { width = 100, height = 1, wrap = true })
+  T.eq(r.width .. "x" .. r.height, "60x5", "fit: a wrapping message takes the full width (2 rows < min_height)")
+  r = g(with({ min_height = 1 }), R, { width = 150, height = 1, wrap = true })
+  T.eq(r.width .. "x" .. r.height, "60x3", "fit: a wrapping message gets the rows it needs")
+  r = g(with({ fit = false }), R, { width = 34, height = 12 })
+  T.same(r, g(d, R), "fit = false: content is ignored, fixed size")
+  r = g(with({ position = "top-right" }), R, { width = 34, height = 12 })
+  T.eq(r.row .. "," .. r.col, "0,84", "fit top-right: flush right with the fitted width")
+  r = g(with({ position = "left" }), R, { width = 34, height = 12 })
+  T.eq(r.row .. "," .. r.col, "3,0", "fit left: flush left, top of the centered box")
+  r = g(with({ position = "bottom" }), R, { width = 34, height = 12 })
+  T.eq(r.row .. "," .. r.col, "24,42", "fit bottom: the bottom edge stays at the bottom")
+  r = g(with({ row = 500, col = 500 }), R, { width = 34, height = 12 })
+  T.eq(r.row .. "," .. r.col, "6,84", "fit: explicit row is clamped by the upper bound (stable), col by the fitted width")
+  r = g(with({ row = 500, position = "bottom" }), R, { width = 34, height = 3 })
+  T.eq(r.row, 6, "fit: explicit row wins over a bottom position")
+  r = g(with({ max_width = 30, max_height = 0.25 }), { width = 120, height = 40 }, { width = 34, height = 12 })
+  T.eq(r.width .. "x" .. r.height, "30x10", "fit: max_width / max_height still cap the size")
+  r = g(d, { width = 12, height = 4 }, { width = 34, height = 12 })
+  T.same(r, { width = 10, height = 2, row = 0, col = 0 }, "fit tiny 12x4: clamped to what fits inside the border")
+  r = g(d, { width = 12, height = 4 }, { width = 3, height = 1 })
+  T.same(r, { width = 10, height = 2, row = 0, col = 0 }, "fit tiny 12x4: min_* never exceed what fits")
+  r = g(d, { width = 30, height = 8 }, { width = 12, height = 2 })
+  T.same(r, { width = 20, height = 5, row = 0, col = 4 }, "fit narrow 30x8: 20x5 (min), below the 20x6 bound")
+  r = g(with({ border = "none" }), { width = 3, height = 1 }, { width = 0, height = 0 })
+  T.same(r, { width = 3, height = 1, row = 0, col = 0 }, "fit: empty content never gives a size < 1")
+  -- relative = "win": the reference is the window, nothing else changes
+  r = g(with({ relative = "win", position = "top-left" }), { width = 60, height = 20 }, { width = 34, height = 7 })
+  T.same(r, { width = 30, height = 7, row = 0, col = 0 }, "fit relative=win: bounded by 0.5 of the window")
 end
 
 ---------------------------------------------------------------- float open / focus / keys
@@ -148,7 +195,9 @@ do
   T.ok(v and v.mode == "float", "get_view().mode == float")
   local cfg = api.nvim_win_get_config(v.winid)
   T.eq(cfg.relative, "editor", "float relative=editor by default")
-  T.eq(cfg.width .. "x" .. cfg.height, "60x30", "float 0.5 x 0.8 of a 120x40 editor (minus cmdline/statusline)")
+  T.eq(cfg.width .. "x" .. cfg.height, "60x" .. #win_lines(v.winid), "float: at most 0.5 wide, as tall as its rows")
+  T.ok(cfg.height < 30, "float is shorter than the 0.8 bound (30 rows) for a short outline", cfg.height)
+  T.eq(cfg.row, 3, "float top edge is where the 0.8 box starts")
   T.eq(vim.wo[v.winid].winblend, 0, "winblend 0")
   local title = cfg.title and cfg.title[1] and cfg.title[1][1]
   T.eq(title, " qzss · lib.rs ", "float title shows the file")
@@ -203,6 +252,84 @@ do
   qzss.jump()
   T.ok(qzss.is_open({ mode = "sidebar" }), "sidebar keeps close_on_jump=false default")
   qzss.close()
+end
+
+---------------------------------------------------------------- float fits its content
+do
+  local JSON = root .. "/tests/fixtures/sample.json"
+  local function geom(win)
+    local c = api.nvim_win_get_config(win)
+    return { width = c.width, height = c.height, row = c.row, col = c.col }
+  end
+  reset({ layout = { mode = "float" } })
+  edit(JSON)
+  qzss.open()
+  local w = qzss.get_view().winid
+  local open = geom(w)
+  local longest = 0
+  for _, l in ipairs(win_lines(w)) do
+    longest = math.max(longest, vim.fn.strdisplaywidth(l))
+  end
+  T.eq(open.height, math.max(5, #win_lines(w)), "fit: height is the number of rows")
+  T.ok(open.width < 60 and open.width >= longest + 1, "fit: narrower than the 0.5 bound, wide enough for every row", vim.inspect({ open.width, longest }))
+  T.eq(open.col, math.floor((120 - open.width - 2) / 2), "fit: centered with its own width")
+  T.eq(vim.fn.line("w0", w), 1, "fit: first row at the top")
+  -- fold / unfold: only the height changes, the top-left corner stays
+  local moves = 0
+  local real_set = api.nvim_win_set_config
+  api.nvim_win_set_config = function(...)
+    moves = moves + 1
+    return real_set(...)
+  end
+  qzss.close_all()
+  local folded = geom(w)
+  T.ok(folded.height < open.height or open.height == 5, "fit: folding shrinks the float", vim.inspect({ folded.height, open.height }))
+  T.same({ folded.width, folded.row, folded.col }, { open.width, open.row, open.col }, "fit: folding keeps width, top edge and left edge")
+  qzss.open_all()
+  T.same(geom(w), open, "fit: unfolding restores the geometry")
+  T.eq(vim.fn.line("w0", w), 1, "fit: not scrolled after growing back")
+  -- no work per cursor move
+  moves = 0
+  api.nvim_win_set_cursor(w, { 2, 0 })
+  vim.cmd("doautocmd CursorMoved")
+  api.nvim_set_current_win(qzss.get_view().source_winid)
+  api.nvim_win_set_cursor(0, { 3, 0 })
+  vim.cmd("doautocmd CursorMoved")
+  T.eq(moves, 0, "fit: moving the cursor never resizes the float")
+  api.nvim_win_set_config = real_set
+  -- an edit may change the size
+  api.nvim_buf_set_lines(0, 0, -1, false, { '{ "a": 1 }' })
+  qzss.refresh()
+  local small = geom(w)
+  T.ok(small.width < open.width and small.width >= 20, "fit: after an edit the float is narrower (title/footer still fit)", small.width)
+  T.same({ small.height, small.row }, { 5, open.row }, "fit: after an edit min_height rows, same top edge")
+  local foot = api.nvim_win_get_config(w).footer[1][1]
+  T.ok(not foot:find("…", 1, true) and small.width >= vim.fn.strdisplaywidth(foot), "fit: the footer is not truncated by a narrow outline", foot)
+  -- message rows wrap inside the fitted float
+  api.nvim_buf_set_lines(0, 0, -1, false, { "" })
+  qzss.refresh()
+  T.eq(win_lines(w)[1], "qzss: no symbols", "message row shown")
+  T.ok(vim.wo[w].wrap and geom(w).width >= 16, "fit: message row wraps and is not cut", geom(w).width)
+  vim.cmd("silent! undo | silent! undo")
+  qzss.close()
+  vim.cmd("edit! " .. JSON)
+  qzss.open()
+  w = qzss.get_view().winid
+  -- opt-out
+  qzss.setup({ layout = { mode = "float", float = { fit = false } } })
+  qzss.refresh()
+  T.eq(geom(w).width .. "x" .. geom(w).height, "60x30", "fit = false: fixed 0.5 x 0.8")
+  qzss.close_all()
+  T.eq(geom(w).width .. "x" .. geom(w).height, "60x30", "fit = false: folding does not resize")
+  qzss.close()
+  -- borderless float: the winbar row is part of the height
+  reset({ layout = { mode = "float", float = { border = "none", min_height = 1 } } })
+  edit(JSON)
+  qzss.open()
+  w = qzss.get_view().winid
+  T.eq(geom(w).height, #win_lines(w) + 1, "fit border=none: rows + the winbar title row")
+  qzss.close()
+  T.ok(errmsg(qzss.setup, { layout = { float = { fit = "yes" } } }):find("layout.float.fit: expected boolean", 1, true), "fit is validated")
 end
 
 ---------------------------------------------------------------- :Qzss / :QzssOpen / mode switch keeps state
@@ -262,6 +389,7 @@ do
   vim.o.columns, vim.o.lines = 120, 40
   vim.cmd("doautocmd VimResized")
   T.eq(api.nvim_win_get_config(w).width, 60, "VimResized back: float grows to 0.5 again")
+  T.eq(api.nvim_win_get_config(w).height, #win_lines(w), "VimResized back: as tall as its rows again")
   qzss.close()
   qzss.setup({ layout = { mode = "float", float = { relative = "win", width = 0.5, height = 0.5, position = "top-left", title = " Outline " } } })
   vim.cmd("vsplit")

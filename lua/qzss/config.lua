@@ -20,6 +20,9 @@ M.defaults = {
     max_width = 64,
     float = {
       relative = "editor", -- "editor" | "win" (the source window)
+      -- true: shrink to the outline; width/height are then the upper bounds
+      -- and min_width/min_height the lower bounds. false: always width x height.
+      fit = true,
       width = 0.5,
       height = 0.8,
       position = "center", -- "center" | "top" | "bottom" | "left" | "right" | "top-left" | ...
@@ -124,6 +127,9 @@ function M.validate(o)
   end
   if f.relative ~= "editor" and f.relative ~= "win" then
     fail(('layout.float.relative: expected "editor" or "win", got %s'):format(vim.inspect(f.relative)))
+  end
+  if type(f.fit) ~= "boolean" then
+    fail(("layout.float.fit: expected boolean, got %s"):format(vim.inspect(f.fit)))
   end
   for _, k in ipairs({ "width", "height" }) do
     if not size_ok(f[k], false) then

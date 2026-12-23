@@ -64,7 +64,17 @@ end
 --- row/col (relative to the reference) of the window including its border.
 --- Sizes are clamped to [min, max] and then to what fits, so a terminal that
 --- is smaller than min_width/min_height still gets a float that fits.
-function M.float_geometry(f, ref)
+---
+--- `content` (optional) is what the float has to show:
+---   { width, height, wrap, chrome_width, chrome_height }
+--- `width` x `height` are the outline rows (`wrap`: rows wrap at the float
+--- width instead of being cut), `chrome_*` the title/footer width and winbar
+--- rows. With `f.fit ~= false` the float shrinks to it: the configured size
+--- becomes the upper bound, min_width/min_height stay the lower bound.
+--- Vertical placement uses the upper bound, so the top edge does not depend on
+--- the number of rows (bottom positions keep the bottom edge instead);
+--- horizontal placement uses the fitted width.
+function M.float_geometry(f, ref, content)
   local b = has_border(f.border) and 2 or 0
   local avail_w = math.max(1, ref.width - b)
   local avail_h = math.max(1, ref.height - b)
@@ -80,9 +90,24 @@ function M.float_geometry(f, ref)
   end
   local w = size(f.width, ref.width, f.min_width, f.max_width, avail_w)
   local h = size(f.height, ref.height, f.min_height, f.max_height, avail_h)
-  local free_w = math.max(0, ref.width - w - b)
-  local free_h = math.max(0, ref.height - h - b)
+  local box_h = h -- vertical anchor: the float at its upper bound
   local p = f.position or "center"
+  if content and f.fit ~= false then
+    local function fit(n, lo, total, hi)
+      return math.max(1, math.min(math.max(n, lo and cells(lo, total) or 1), hi))
+    end
+    w = fit(math.max(content.width, content.chrome_width or 0), f.min_width, ref.width, w)
+    local rows = content.height
+    if content.wrap then
+      rows = rows * math.max(1, math.ceil(content.width / w))
+    end
+    h = fit(rows + (content.chrome_height or 0), f.min_height, ref.height, h)
+    if p:find("bottom") and not f.row then
+      box_h = h
+    end
+  end
+  local free_w = math.max(0, ref.width - w - b)
+  local free_h = math.max(0, ref.height - box_h - b)
   local col = math.floor(free_w / 2)
   local row = math.floor(free_h / 2)
   if p:find("left") then
@@ -157,7 +182,24 @@ end
 local function float_win_config(v)
   local f = float_opts()
   local ref, rel, row_off = float_ref(v)
-  local g = M.float_geometry(f, ref)
+  local bordered = has_border(f.border)
+  local title, footer
+  if bordered and f.title ~= false then
+    title = type(f.title) == "string" and f.title or (" qzss · " .. source_name(v) .. " ")
+    footer = " " .. table.concat(status_parts(v.src and model.peek(v.src)), " · ") .. " "
+  end
+  -- v.content is what the last render showed (nil before the first render
+  -- and with fit = false: the float keeps its configured size)
+  local content = v.content
+  if content then
+    local width = vim.fn.strdisplaywidth
+    local bar = api.nvim_win_is_valid(v.win or -1) and vim.wo[v.win].winbar or ""
+    content = vim.tbl_extend("force", content, {
+      chrome_width = math.max(title and width(title) or 0, footer and width(footer) or 0, width(bar)),
+      chrome_height = bar ~= "" and 1 or 0,
+    })
+  end
+  local g = M.float_geometry(f, ref, content)
   local cfg = vim.tbl_extend("force", rel, {
     row = g.row + row_off,
     col = g.col,
@@ -165,14 +207,12 @@ local function float_win_config(v)
     height = g.height,
     zindex = f.zindex,
   })
-  if has_border(f.border) then
+  if bordered then
     cfg.border = f.border
-    if f.title ~= false then
-      local title = type(f.title) == "string" and f.title or (" qzss · " .. source_name(v) .. " ")
+    if title then
       cfg.title = truncate(title, g.width)
       cfg.title_pos = f.title_pos or "center"
-      local m = v.src and model.peek(v.src)
-      cfg.footer = truncate(" " .. table.concat(status_parts(m), " · ") .. " ", g.width)
+      cfg.footer = truncate(footer, g.width)
       cfg.footer_pos = "right"
     end
   else
@@ -212,6 +252,27 @@ local function row_of(v, sym)
     sym = sym.parent
   end
   return nil
+end
+
+-- What a float has to show, for float_geometry(). The width covers every row
+-- of the outline in any fold state, so folding never changes it; it is
+-- measured once per symbol tree / filter / options, not per render.
+local function float_content(v, m, lines, msg)
+  if float_opts().fit == false then
+    return nil
+  end
+  if msg then
+    return { width = vim.fn.strdisplaywidth(lines[1]), height = 1, wrap = true }
+  end
+  local c = v.fit_cache
+  if not (c and c.symbols == m.symbols and c.source == m.source and c.kind_set == m.kind_set
+    and c.options == config.options and c.src == v.src) then
+    c = { symbols = m.symbols, source = m.source, kind_set = m.kind_set, options = config.options, src = v.src }
+    c.width = render.max_width(m.symbols, { bufnr = v.src, filetype = vim.bo[v.src].filetype, kind_set = m.kind_set })
+    v.fit_cache = c
+  end
+  -- one spare cell so the widest row does not touch the border
+  return { width = c.width + 1, height = #lines }
 end
 
 local function set_title(v, m)
@@ -264,6 +325,7 @@ function M.render(v)
   for _, h in ipairs(hls) do
     pcall(api.nvim_buf_set_extmark, v.buf, ns, h[1], h[2], { end_col = h[3], hl_group = h[4] })
   end
+  v.content = v.mode == "float" and float_content(v, m, lines, msg) or nil
   set_title(v, m)
   -- a message row (no symbols) wraps instead of being cut at the float edge
   vim.wo[v.win].wrap = msg
@@ -303,6 +365,14 @@ function M.render(v)
     if r then
       pcall(api.nvim_win_set_cursor, v.win, { r, 0 })
     end
+  end
+  -- a float that grew to show every row must not stay scrolled
+  if v.content and not msg and #lines <= api.nvim_win_get_height(v.win) then
+    api.nvim_win_call(v.win, function()
+      if vim.fn.line("w0") > 1 then
+        vim.fn.winrestview({ topline = 1 })
+      end
+    end)
   end
 end
 
