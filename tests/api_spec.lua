@@ -104,6 +104,105 @@ do
   T.eq(require("qzss.config").options.layout.float.border, "rounded", "float defaults merged")
 end
 
+---------------------------------------------------------------- layout shorthands and float presets
+do
+  local config = require("qzss.config")
+  local D = config.defaults.layout
+  local function layout(opts)
+    reset()
+    qzss.setup(opts)
+    return config.options.layout
+  end
+  local function with(mode, float)
+    local want = vim.deepcopy(D)
+    want.mode = mode
+    want.float = vim.tbl_extend("force", want.float, float or {})
+    return want
+  end
+  local PANEL = { position = "right", width = 0.35, height = 9999, close_on_jump = false }
+
+  -- string shorthand == { mode = ... }; options keep the plain table shape
+  T.same(layout({ layout = "float" }), layout({ layout = { mode = "float" } }), 'layout = "float" equals layout = { mode = "float" }')
+  T.same(layout({ layout = "float" }), with("float"), 'layout = "float": float mode, default float options')
+  T.same(layout({ layout = "sidebar" }), D, 'layout = "sidebar" equals the defaults')
+  T.same(layout({ layout = "palette" }), with("float"), 'layout = "palette" is the default float')
+  T.same(layout({ layout = "panel" }), with("float", PANEL), 'layout = "panel": float mode, docked right, full height, stays open')
+  T.eq(layout({ layout = "panel" }).float.preset, nil, "the preset name is not kept in the options")
+
+  -- presets inside the table form; explicit fields win
+  T.same(layout({ layout = { mode = "float", float = "panel" } }), with("float", PANEL), 'float = "panel"')
+  T.same(layout({ layout = { float = "panel" } }), with("sidebar", PANEL), 'float = "panel" without mode keeps the sidebar default')
+  T.same(layout({ layout = { mode = "float", float = { preset = "panel", width = 50 } } }),
+    with("float", vim.tbl_extend("force", PANEL, { width = 50 })), "float = { preset, width }: the explicit width overrides the preset")
+  T.same(layout({ layout = { mode = "float", float = { preset = "panel", position = "left", close_on_jump = true } } }),
+    with("float", vim.tbl_extend("force", PANEL, { position = "left", close_on_jump = true })), "explicit position / close_on_jump override the preset")
+  T.same(layout({ layout = { mode = "float", float = { preset = "palette", border = "single" } } }),
+    with("float", { border = "single" }), "palette preset with an override")
+  T.same(layout({ layout = { mode = "sidebar", width = 40, float = "panel" } }).width, 40, "sidebar fields next to a preset are kept")
+
+  -- the caller's tables are not modified
+  local mine = { layout = { mode = "float", float = { preset = "panel", width = 50 } } }
+  local copy = vim.deepcopy(mine)
+  qzss.setup(mine)
+  T.same(mine, copy, "setup() does not modify the caller's options")
+  qzss.setup({ layout = "panel" })
+  qzss.setup({ layout = "float" })
+  T.same(config.options.layout, with("float"), "a preset does not leak into the next setup()")
+  T.same(config.defaults.layout, D, "defaults untouched")
+
+  -- close_on_jump: explicit float field > explicit global > preset > default
+  T.eq(layout({ layout = "panel" }).float.close_on_jump, false, "panel alone: stays open")
+  T.eq(layout({ layout = "panel", close_on_jump = true }).float.close_on_jump, "global", "panel + explicit global: the global value applies")
+  T.eq(layout({ layout = "palette", close_on_jump = false }).float.close_on_jump, "global", "palette + explicit global: the global value applies")
+  T.eq(layout({ close_on_jump = true, layout = { float = { preset = "panel", close_on_jump = false } } }).float.close_on_jump, false,
+    "explicit float.close_on_jump beats the global value and the preset")
+  T.eq(layout({ close_on_jump = false, layout = { float = { preset = "panel", close_on_jump = "global" } } }).float.close_on_jump, "global",
+    'explicit float.close_on_jump = "global" is kept')
+
+  -- invalid names: the usual error, listing the valid values; options unchanged
+  reset({ layout = "panel" })
+  local function bad(opts, needle, label)
+    local e = errmsg(qzss.setup, opts)
+    T.ok(e and e:find("qzss: invalid option " .. needle, 1, true), "setup rejects " .. label, e)
+  end
+  bad({ layout = "popup" }, 'layout: expected "sidebar", "float", "palette" or "panel" or a table, got "popup"', "unknown layout name")
+  bad({ layout = 3 }, 'layout: expected "sidebar", "float", "palette" or "panel" or a table, got 3', "numeric layout")
+  bad({ layout = { float = "dock" } }, 'layout.float: expected "palette" or "panel", got "dock"', "unknown float preset")
+  bad({ layout = { float = { preset = "dock" } } }, 'layout.float.preset: expected "palette" or "panel", got "dock"', "unknown float.preset")
+  bad({ layout = { float = { preset = true } } }, "layout.float.preset", "non-string float.preset")
+  bad({ layout = { float = 7 } }, 'layout.float: expected "palette" or "panel" or a table, got 7', "numeric float")
+  bad({ layout = { float = { preset = "panel", width = -1 } } }, "layout.float.width", "invalid override on a preset")
+  T.same(config.options.layout, with("float", PANEL), "failed setup() keeps the previous (panel) options")
+
+  -- the panel in a real window (120x40 editor: 38 rows without cmdline/statusline)
+  reset({ layout = "panel" })
+  local _, src_win = edit(RS)
+  vim.cmd("Qzss")
+  local v = qzss.get_view()
+  T.eq(v and v.mode, "float", 'layout = "panel": :Qzss opens a float')
+  local c = api.nvim_win_get_config(v.winid)
+  T.eq(c.width .. "x" .. c.height, "42x36", "panel: 0.35 of the width, every row inside the border")
+  T.eq(c.row .. "," .. c.col, "0,76", "panel: docked to the top-right corner")
+  goto_row(v.winid, "impl Default for MyStruct")
+  api.nvim_feedkeys(vim.keycode("<CR>"), "x", false)
+  T.ok(qzss.is_open({ mode = "float" }) and api.nvim_get_current_win() == src_win, "panel: <CR> jumps and the panel stays open")
+  qzss.close()
+  -- explicit modes still win over the configured layout
+  qzss.open({ mode = "sidebar" })
+  T.ok(qzss.is_open({ mode = "sidebar" }), 'open({ mode = "sidebar" }) unchanged with layout = "panel"')
+  vim.cmd("QzssFloat")
+  T.ok(qzss.is_open({ mode = "float" }), ":QzssFloat unchanged")
+  qzss.close()
+  reset({ layout = "float", close_on_jump = false })
+  edit(RS)
+  vim.cmd("Qzss")
+  goto_row(qzss.get_view().winid, "impl Default for MyStruct")
+  api.nvim_feedkeys(vim.keycode("<CR>"), "x", false)
+  T.ok(qzss.is_open(), 'layout = "float" + global close_on_jump = false keeps the float open')
+  qzss.close()
+  reset()
+end
+
 ---------------------------------------------------------------- float geometry (pure)
 do
   local g = qzss._float_geometry

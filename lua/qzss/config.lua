@@ -9,7 +9,10 @@ M.defaults = {
   -- "treesitter" syntax signature only
   -- "lsp"        LSP detail when present, else syntax signature
   detail_source = "merge",
-  -- Layout. mode = "sidebar" (default) or "float".
+  -- Layout. mode = "sidebar" (default) or "float". setup() also accepts the
+  -- shorthands layout = "sidebar" | "float" | "palette" | "panel" and
+  -- layout.float = "<preset>" / { preset = "<preset>", ... } (see FLOAT_PRESETS);
+  -- they are expanded into this table shape before validation.
   -- Sidebar: position "right"|"left"; width grows with content up to
   -- max_width (set max_width = width to pin it).
   -- Float: see :help qzss-float. Sizes are cells (>= 1) or fractions (0 < x < 1).
@@ -92,6 +95,60 @@ local POSITIONS = {
 }
 M.float_positions = POSITIONS
 
+-- Named float presets: a base that explicit layout.float fields override.
+-- "palette" is the default float (centered, closes after a jump); "panel"
+-- docks to the right edge at full height and stays open after a jump.
+local FLOAT_PRESETS = {
+  palette = {},
+  panel = {
+    position = "right",
+    width = 0.35,
+    height = 9999, -- more rows than any reference area: clamped to all of it
+    close_on_jump = false,
+  },
+}
+local LAYOUT_NAMES = '"sidebar", "float", "palette" or "panel"'
+local PRESET_NAMES = '"palette" or "panel"'
+
+local function fail(msg)
+  error("qzss: invalid option " .. msg, 0)
+end
+
+--- Expand the layout shorthands of setup() into the plain table shape.
+--- Returns a new table (the caller's opts are never modified); a value that
+--- is not a shorthand is returned as it is, for validate() to judge.
+local function normalize_layout(layout)
+  if type(layout) == "string" then
+    if layout == "sidebar" or layout == "float" then
+      return { mode = layout }
+    elseif FLOAT_PRESETS[layout] then
+      layout = { mode = "float", float = layout }
+    else
+      fail(("layout: expected %s or a table, got %s"):format(LAYOUT_NAMES, vim.inspect(layout)))
+    end
+  end
+  if type(layout) ~= "table" then
+    return layout
+  end
+  local f = layout.float
+  local name, key
+  if type(f) == "string" then
+    name, key, f = f, "layout.float", {}
+  elseif type(f) == "table" and f.preset ~= nil then
+    name, key = f.preset, "layout.float.preset"
+  else
+    return layout
+  end
+  local preset = type(name) == "string" and FLOAT_PRESETS[name]
+  if not preset then
+    fail(("%s: expected %s, got %s"):format(key, PRESET_NAMES, vim.inspect(name)))
+  end
+  local out = vim.tbl_extend("force", {}, layout)
+  out.float = vim.tbl_extend("force", preset, f)
+  out.float.preset = nil
+  return out
+end
+
 local function size_ok(v, allow_nil)
   if v == nil then
     return allow_nil
@@ -102,12 +159,9 @@ end
 --- Validate layout options; raises "qzss: invalid option ..." on the first
 --- invalid value.
 function M.validate(o)
-  local function fail(msg)
-    error("qzss: invalid option " .. msg, 0)
-  end
   local lay = o.layout
   if type(lay) ~= "table" then
-    fail("layout: expected table")
+    fail(("layout: expected %s or a table, got %s"):format(LAYOUT_NAMES, vim.inspect(lay)))
   end
   if lay.mode ~= "sidebar" and lay.mode ~= "float" then
     fail(('layout.mode: expected "sidebar" or "float", got %s'):format(vim.inspect(lay.mode)))
@@ -120,7 +174,7 @@ function M.validate(o)
   end
   local f = lay.float
   if type(f) ~= "table" then
-    fail("layout.float: expected table")
+    fail(("layout.float: expected %s or a table, got %s"):format(PRESET_NAMES, vim.inspect(f)))
   end
   if f.relative ~= "editor" and f.relative ~= "win" then
     fail(('layout.float.relative: expected "editor" or "win", got %s'):format(vim.inspect(f.relative)))
@@ -162,11 +216,18 @@ function M.setup(opts)
   if opts ~= nil and type(opts) ~= "table" then
     error("qzss: setup() expects a table, got " .. type(opts), 0)
   end
-  local new = vim.tbl_deep_extend("force", vim.deepcopy(M.defaults), opts or {})
+  -- An explicit layout.float.close_on_jump is read from the caller's table:
+  -- a preset's own close_on_jump is a default, not an override.
   local float_override
   if opts and type(opts.layout) == "table" and type(opts.layout.float) == "table" then
     float_override = opts.layout.float.close_on_jump
   end
+  if opts and opts.layout ~= nil then
+    opts = vim.tbl_extend("force", opts, { layout = normalize_layout(opts.layout) })
+  end
+  local new = vim.tbl_deep_extend("force", vim.deepcopy(M.defaults), opts or {})
+  -- close_on_jump precedence for the float:
+  -- explicit layout.float field > explicit global > preset > default
   if opts and opts.close_on_jump ~= nil and float_override == nil
     and type(new.layout) == "table" and type(new.layout.float) == "table" then
     new.layout.float.close_on_jump = "global"
