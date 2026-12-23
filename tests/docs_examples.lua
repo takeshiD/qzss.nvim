@@ -90,6 +90,24 @@ checks["layout-defaults"] = {
   end,
 }
 
+checks["layout-presets"] = {
+  check = function()
+    local f = config.options.layout.float
+    T.eq(config.options.layout.mode, "float", "layout-presets: float mode")
+    T.same({ f.position, f.width, f.border, f.close_on_jump, f.preset }, { "right", 50, "single", false },
+      "layout-presets: panel base, explicit width and border, no preset field kept")
+    qzss.open()
+    local v = qzss.get_view()
+    local c = api.nvim_win_get_config(v.winid)
+    T.eq(c.width, 50, "layout-presets: 50 cells wide")
+    T.eq(c.col, vim.o.columns - 50 - 2, "layout-presets: docked to the right edge")
+    T.eq(c.height, vim.o.lines - vim.o.cmdheight - 1 - 2, "layout-presets: every row between the top and the statusline")
+    api.nvim_win_set_cursor(v.winid, { 2, 0 })
+    qzss.jump()
+    T.ok(qzss.is_open({ mode = "float" }), "layout-presets: the panel stays open after a jump")
+  end,
+}
+
 checks["choose-mode"] = {
   check = function()
     vim.cmd("Qzss")

@@ -67,7 +67,7 @@ qzss.Snapshot {
 
 ## Layout: sidebar and float
 
-`layout.mode` selects what `:Qzss`, `:QzssOpen` and `open()` without `mode` show. The default is `"sidebar"`. Both modes show the same outline buffer, with the same keys, folds, filter and selection. Switching modes while the outline is open (`:QzssFloat`, `:QzssSidebar`, `open({ mode = ... })`) moves the outline into a new window and keeps all of that state.
+`layout.mode` selects what `:Qzss`, `:QzssOpen` and `open()` without `mode` show. The default is `"sidebar"`. The one-line form is `setup({ layout = "float" })`; see [shorthands and presets](#layout-shorthands-and-float-presets). Both modes show the same outline buffer, with the same keys, folds, filter and selection. Switching modes while the outline is open (`:QzssFloat`, `:QzssSidebar`, `open({ mode = ... })`) moves the outline into a new window and keeps all of that state.
 
 <!-- example: layout-defaults -->
 ```lua
@@ -91,6 +91,34 @@ require("qzss").setup({ layout = {   -- these are the defaults
 } })
 ```
 
+### Layout shorthands and float presets
+
+`setup()` also accepts short forms. They are expanded before validation, so `layout` in the active options always has the table shape above, and `open({ mode = ... })`, `:QzssFloat` and `:QzssSidebar` are unaffected.
+
+| Short form | Same as |
+| --- | --- |
+| `layout = "sidebar"` / `layout = "float"` | `layout = { mode = "sidebar" }` / `layout = { mode = "float" }` |
+| `layout = "palette"` | `layout = { mode = "float", float = { preset = "palette" } }` |
+| `layout = "panel"` | `layout = { mode = "float", float = { preset = "panel" } }` |
+| `layout = { float = "panel" }` | `layout = { float = { preset = "panel" } }` |
+
+A float preset is a named base for `layout.float`. Fields you set next to `preset` override it. Fields the preset does not set keep their defaults.
+
+| Preset | Sets | Use |
+| --- | --- | --- |
+| `"palette"` | nothing (the defaults above) | Centered, closes after a jump: open, find, jump, gone |
+| `"panel"` | `position = "right"`, `width = 0.35`, `height = 9999` (clamped to the full reference height), `close_on_jump = false` | Docked to the right edge, stays open after a jump |
+
+<!-- example: layout-presets -->
+```lua
+-- a panel, 50 cells wide, with a single-line border
+require("qzss").setup({ layout = { mode = "float", float = { preset = "panel", width = 50, border = "single" } } })
+```
+
+`close_on_jump` for the float is resolved in this order: an explicit `layout.float.close_on_jump`, then an explicit global `close_on_jump`, then the preset, then the default. So `setup({ layout = "panel", close_on_jump = true })` gives a panel that closes after a jump.
+
+An unknown name raises `qzss: invalid option layout: expected "sidebar", "float", "palette" or "panel" or a table, got ...` (or `layout.float` / `layout.float.preset: expected "palette" or "panel", got ...`).
+
 How the float is sized and placed:
 
 - **Reference area.** With `relative = "editor"`, it is the editor grid without the tabline, the global/last statusline and the command line. With `relative = "win"`, it is the source window, and the float moves when that window is resized (`WinResized`). If that window closes, the view uses another normal window in the same tab (preferring the same buffer), or closes when none remains. A focused float keeps focus while it is reanchored.
@@ -101,9 +129,9 @@ How the float is sized and placed:
 - **Title and footer.** With a border, the title shows `qzss · <file>` and, while a filter is active, `· filter:<kinds>`. The footer shows the source, `lsp: error` if the LSP request failed, and `? help`. Both keep one cell of padding and stay clear of the border corners.
 - **Narrow floats.** Text that does not fit is dropped in whole parts, never cut mid-word. From kept longest to dropped first: file name, active filter, LSP error, source, `? help`, the `qzss` name. A filter that does not fit beside the file moves to the footer. A kind list too long for either becomes a count, `filter(3)`. Only the file name is ever shortened, and only once it stands alone: `a_very_long_m…rendering.rs` keeps the start and the extension.
 - **Custom or no title.** A string `title` is shown as given and the filter stays in the footer. `title = false` removes the title and the footer. Then, and with `border = "none"`, a winbar shows the file and the active filter instead.
-- **Validation.** `setup()` raises `qzss: invalid option layout...` for an unknown mode, relative, position, a non-positive size, a non-boolean `fit`, or `winblend` outside 0..100. The previous configuration stays active.
+- **Validation.** `setup()` raises `qzss: invalid option layout...` for an unknown layout or preset name, mode, relative, position, a non-positive size, a non-boolean `fit`, or `winblend` outside 0..100. The previous configuration stays active.
 
-An explicitly supplied global `close_on_jump` also applies to the float unless you supply a `layout.float.close_on_jump` override. The float-specific value accepts `true`, `false`, or `"global"`. With neither setting supplied, the sidebar stays open on jump and the float closes. Lua table fields set to `nil` are absent; use `"global"` when you need explicit inheritance.
+An explicitly supplied global `close_on_jump` also applies to the float unless you supply a `layout.float.close_on_jump` override. The float-specific value accepts `true`, `false`, or `"global"`. With neither setting supplied, the sidebar stays open on jump and the float closes (the `"panel"` preset stays open). Lua table fields set to `nil` are absent; use `"global"` when you need explicit inheritance.
 
 The float is drawn with its own highlight groups (`QzssFloat`, `QzssFloatBorder`, `QzssFloatTitle`, `QzssFloatFooter`), which follow the colorscheme's float groups. qzss keeps the border visible in every colorscheme; set `highlights = { FloatBorder = ... }` to choose it yourself. See "Kinds and highlights" in the README or `:help qzss-highlights`.
 
@@ -240,7 +268,7 @@ Every `lua` block in this section is run by `tests/docs_examples.lua`, which the
 
 <!-- example: choose-mode -->
 ```lua
-require("qzss").setup({ layout = { mode = "float" } })
+require("qzss").setup({ layout = "float" })
 -- :Qzss now toggles the float. Keep a key for the sidebar too:
 vim.keymap.set("n", "<leader>o", "<cmd>Qzss<cr>", { desc = "Outline (float)" })
 vim.keymap.set("n", "<leader>O", function()
@@ -489,6 +517,6 @@ end)
 
 - `require("qzss").api_version` is `1`. It changes only when the documented API changes incompatibly: a function, argument, field or event is removed, or its meaning changes. Such a change is listed in the release notes.
 - New optional arguments, fields, events and functions can be added in any release, so do not reject unknown fields. Event payloads can grow too.
-- Everything that existed before API version 1 still works. That includes the commands, `setup()` options, `open({ focus })`, `close`, `toggle`, `refresh`, `set_filter`, `info`, `is_open`, `get_symbols`, `outline_lines` and the row actions. The default layout is still the sidebar.
+- Everything that existed before API version 1 still works. That includes the commands, `setup()` options, `open({ focus })`, `close`, `toggle`, `refresh`, `set_filter`, `info`, `is_open`, `get_symbols`, `outline_lines` and the row actions. The default layout is still the sidebar. The layout shorthands and float presets are additions to `setup()`: every table form keeps its meaning.
 - Private modules, `_`-prefixed fields such as `_state`, the outline buffer's contents and its highlight extmarks are not part of the API.
 - Requires Neovim 0.11 or newer. There are no runtime dependencies.
