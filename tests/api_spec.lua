@@ -132,6 +132,124 @@ do
   T.same(r, { width = 3, height = 1, row = 0, col = 0 }, "border none uses the whole area, never < 1")
 end
 
+---------------------------------------------------------------- float title / footer (pure)
+do
+  local view = require("qzss.view")
+  local dw = vim.fn.strdisplaywidth
+  local function chrome(info, w)
+    local c = view.float_chrome(vim.tbl_extend("keep", info, { file = "lib.rs", source = "treesitter" }), w)
+    return { c.title, c.footer }
+  end
+  local plain, flt = {}, { filter = { "Method" } }
+  -- typical and wide: everything is shown
+  T.same(chrome(plain, 60), { " qzss · lib.rs ", " treesitter · ? help " }, "chrome 60: name, file / source, help")
+  T.same(chrome(plain, 200), chrome(plain, 60), "chrome: a wide float adds nothing")
+  T.same(chrome(flt, 60), { " qzss · lib.rs · filter:Method ", " treesitter · ? help " }, "chrome 60: filter sits in the title")
+  T.same(chrome({ lsp_error = true }, 60), { " qzss · lib.rs ", " treesitter · lsp: error · ? help " }, "chrome 60: lsp error in the footer")
+  -- narrowing: lowest priority goes first, parts go whole
+  T.same(chrome(plain, 24), { " qzss · lib.rs ", " treesitter · ? help " }, "chrome 24: still complete")
+  T.same(chrome(plain, 22), { " qzss · lib.rs ", " treesitter " }, "chrome 22: '? help' dropped first")
+  T.same(chrome(plain, 16), { " lib.rs ", " treesitter " }, "chrome 16: the qzss name dropped, file kept")
+  T.same(chrome(plain, 12), { " lib.rs ", nil }, "chrome 12: source dropped, file kept")
+  T.same(chrome(plain, 8), { " li…s ", nil }, "chrome 8: file name shortened last")
+  T.same(chrome(plain, 7), { nil, nil }, "chrome 7: nothing readable fits, no text")
+  T.same(chrome(plain, 1), { nil, nil }, "chrome 1: no text")
+  T.same(chrome(flt, 30), { " lib.rs · filter:Method ", " treesitter · ? help " }, "chrome 30 + filter: the qzss name makes room for the filter")
+  T.same(chrome(flt, 24), { " qzss · lib.rs ", " filter:Method " }, "chrome 24 + filter: filter moves to the footer and outranks the source")
+  T.same(chrome(flt, 16), { " lib.rs ", " filter(1) " }, "chrome 16 + filter: kind list becomes a count")
+  T.same(chrome(flt, 12), { " lib.rs ", nil }, "chrome 12 + filter: file outlives the filter")
+  T.same(chrome({ lsp_error = true }, 30), { " qzss · lib.rs ", " treesitter · lsp: error " }, "chrome 30 + lsp error: help dropped")
+  T.same(chrome({ lsp_error = true }, 20), { " qzss · lib.rs ", " lsp: error " }, "chrome 20 + lsp error: error outlives the source")
+  T.same(chrome({ lsp_error = true, filter = { "Enum", "Struct" } }, 40),
+    { " qzss · lib.rs · filter:Enum,Struct ", " treesitter · lsp: error · ? help " }, "chrome 40: filter and lsp error together")
+  local six = { filter = { "Class", "Enum", "Interface", "Struct", "Trait", "TypeAlias" }, lsp_error = true }
+  T.same(chrome(six, 40), { " qzss · lib.rs · filter(6) ", " treesitter · lsp: error · ? help " }, "chrome 40: a kind list that fits nowhere becomes a count")
+  T.same(chrome(six, 70)[1], " qzss · lib.rs · filter:Class,Enum,Interface,Struct,Trait,TypeAlias ", "chrome 70: long kind list in the title")
+  -- long and multibyte file names: head and tail (extension) stay, by display width
+  local long = { file = "a_very_long_module_name_for_outline_rendering.rs", source = "treesitter+lsp" }
+  T.same(chrome(long, 60), { " qzss · a_very_long_module_name_for_outline_rendering.rs ", " treesitter+lsp · ? help " }, "chrome 60: long name fits")
+  T.same(chrome(long, 30), { " a_very_long_m…rendering.rs ", " treesitter+lsp · ? help " }, "chrome 30: long name keeps head and extension")
+  T.same(chrome(long, 12), { " a_ve….rs ", nil }, "chrome 12: long name keeps the extension")
+  local mb = { file = "日本語のとても長いファイル名のテスト.lua", source = "lsp" }
+  T.same(chrome(mb, 60), { " qzss · 日本語のとても長いファイル名のテスト.lua ", " lsp · ? help " }, "chrome 60: multibyte name fits")
+  T.same(chrome(mb, 30), { " 日本語のとて…のテスト.lua ", " lsp · ? help " }, "chrome 30: multibyte name shortened by display width")
+  T.same(chrome(mb, 12), { " 日….lua ", " lsp " }, "chrome 12: multibyte name keeps the extension")
+  -- a custom title is used as given; the filter then lives in the footer
+  T.same(chrome({ title = " Outline ", filter = { "Method" } }, 40), { " Outline ", " treesitter · filter:Method · ? help " }, "chrome: custom title, filter in the footer")
+  T.same(chrome({ title = " Outline " }, 6), { " Outl…", nil }, "chrome: custom title is cut to the float width")
+  -- invariants at every width: fits, padded, away from the corners, whole parts
+  local bad = {}
+  local cases = { plain, flt, six, long, mb, { lsp_error = true }, vim.tbl_extend("force", long, flt) }
+  for _, info in ipairs(cases) do
+    local prev_title, prev_footer = 0, 0
+    for w = 1, 120 do
+      local c = chrome(info, w)
+      for i, s in ipairs({ c[1] or false, c[2] or false }) do
+        if s then
+          if dw(s) > w - 2 or not s:match("^ [^ ].*[^ ] $") then
+            table.insert(bad, ("w=%d %q: too wide or not padded"):format(w, s))
+          end
+          if i == 2 and s:find("…", 1, true) then
+            table.insert(bad, ("w=%d %q: footer part cut"):format(w, s))
+          end
+          if not info.filter and dw(s) < (i == 1 and prev_title or prev_footer) then
+            table.insert(bad, ("w=%d %q: lost text while growing"):format(w, s))
+          end
+          if i == 1 then prev_title = dw(s) else prev_footer = dw(s) end
+        end
+      end
+      if info.filter and w >= 16 and not ((c[1] or "") .. (c[2] or "")):find("filter", 1, true) then
+        table.insert(bad, ("w=%d: active filter not shown"):format(w))
+      end
+      if w >= 8 and not c[1] then
+        table.insert(bad, ("w=%d: file name missing"):format(w))
+      end
+    end
+  end
+  T.ok(#bad == 0, "chrome invariants hold for widths 1..120", table.concat(bad, "\n"))
+  -- winbar used by floats without a border title
+  T.eq(view.float_winbar({ file = "lib.rs", source = "treesitter" }, 40), " qzss · lib.rs", "float winbar: name and file")
+  T.eq(view.float_winbar({ file = "lib.rs", source = "treesitter", filter = { "Method" } }, 40), " qzss · lib.rs · filter:Method", "float winbar: shows the filter")
+  T.eq(view.float_winbar({ file = "lib.rs", source = "treesitter", filter = { "Method" } }, 20), " lib.rs · filter(1)", "float winbar 20: file and filter count")
+  T.eq(view.float_winbar({ file = "lib.rs", source = "treesitter" }, 3), "", "float winbar 3: empty")
+end
+
+---------------------------------------------------------------- float title / footer (windows)
+do
+  reset({ layout = { float = { width = 30 } } })
+  edit(RS)
+  qzss.open({ mode = "float" })
+  local win = qzss.get_view().winid
+  local function texts()
+    local c = api.nvim_win_get_config(win)
+    return { c.title and c.title[1] and c.title[1][1], c.footer and c.footer[1] and c.footer[1][1] }
+  end
+  T.same(texts(), { " qzss · lib.rs ", " treesitter · ? help " }, "float 30: title and footer")
+  T.eq(api.nvim_win_get_config(win).footer_pos, "right", "float footer is right-aligned")
+  qzss.set_filter({ "Method" })
+  T.same(texts(), { " lib.rs · filter:Method ", " treesitter · ? help " }, "float 30: an active filter shows in the title")
+  qzss.set_filter(nil)
+  T.same(texts(), { " qzss · lib.rs ", " treesitter · ? help " }, "float 30: clearing the filter restores the title")
+  qzss.close()
+  qzss.setup({ layout = { float = { width = 30, title_pos = "left" } } })
+  qzss.open({ mode = "float" })
+  T.eq(api.nvim_win_get_config(qzss.get_view().winid).title_pos, "left", "title_pos is passed through")
+  qzss.close()
+  -- no border title: the winbar carries the file and the filter
+  for name, float in pairs({ ["border none"] = { border = "none" }, ["title false"] = { title = false } }) do
+    reset({ layout = { float = vim.tbl_extend("force", { width = 40 }, float) } })
+    edit(RS)
+    qzss.open({ mode = "float" })
+    win = qzss.get_view().winid
+    T.eq(vim.wo[win].winbar, " qzss · lib.rs", name .. ": winbar shows the file")
+    T.same(texts(), {}, name .. ": no border title or footer")
+    qzss.set_filter({ "Method" })
+    T.eq(vim.wo[win].winbar, " qzss · lib.rs · filter:Method", name .. ": winbar shows the active filter")
+    qzss.set_filter(nil)
+    qzss.close()
+  end
+end
+
 ---------------------------------------------------------------- float open / focus / keys
 do
   reset()

@@ -154,6 +154,171 @@ local function status_parts(m)
   return parts
 end
 
+---------------------------------------------------------------- float chrome
+
+local SEP = " · "
+
+local function dw(s)
+  return vim.fn.strdisplaywidth(s)
+end
+
+-- Shorten a file name to `width` cells, keeping its head and its tail (the
+-- extension when it fits): "a_very_long_module_name.rs" -> "a_very…name.rs".
+local function shorten_name(name, width)
+  if dw(name) <= width then
+    return name
+  end
+  local keep = width - 1 -- one cell for "…"
+  if keep < 1 then
+    return ""
+  end
+  local chars = vim.fn.split(name, "\\zs")
+  local tail_w = math.floor(keep / 2)
+  local ext = name:match("^.+(%.[^.]+)$")
+  if ext and dw(ext) > tail_w and dw(ext) < keep then
+    tail_w = dw(ext)
+  end
+  local tail, head = "", ""
+  for i = #chars, 1, -1 do
+    if dw(chars[i] .. tail) > tail_w then
+      break
+    end
+    tail = chars[i] .. tail
+  end
+  for _, ch in ipairs(chars) do
+    if dw(head .. ch) > keep - dw(tail) then
+      break
+    end
+    head = head .. ch
+  end
+  return head .. "…" .. tail
+end
+
+local function fits(parts, budget)
+  return dw(table.concat(parts, SEP)) <= budget
+end
+
+-- "filter:Enum,Struct", and the short form "filter(2)" for narrow floats
+local function filter_forms(kinds)
+  if not kinds or #kinds == 0 then
+    return {}
+  end
+  return { "filter:" .. table.concat(kinds, ","), "filter(" .. #kinds .. ")" }
+end
+
+-- The file line of a float: "qzss · <file> · <filter>" cut down to `budget`
+-- cells, `filters` being the filter texts to try in order. The "qzss" name
+-- goes first, then the filter, and at last the file name is shortened.
+-- Returns the text (nil if nothing readable fits) and whether it carries a
+-- filter.
+local function file_line(info, budget, filters)
+  local file = info.file
+  for _, flt in ipairs(filters) do
+    for _, parts in ipairs({ { "qzss", file, flt }, { file, flt } }) do
+      if fits(parts, budget) then
+        return table.concat(parts, SEP), true
+      end
+    end
+  end
+  for _, parts in ipairs({ { "qzss", file }, { file } }) do
+    if fits(parts, budget) then
+      return table.concat(parts, SEP), false
+    end
+  end
+  if budget < 4 then
+    return nil, false -- "a…b" would say nothing
+  end
+  return shorten_name(file, budget), false
+end
+
+--- Pure layout of the float's border text. `info` = { file, source,
+--- filter = sorted kind names or nil, lsp_error = boolean, title = custom
+--- title string or nil }, `width` = content width of the float.
+--- Returns { title, footer }; a field is nil when nothing fits.
+---
+--- Priority: file name > active filter > LSP error > source > "? help" >
+--- the "qzss" name. Parts are dropped whole, lowest priority first; only the
+--- file name is shortened, and only when it is all that is left. The filter
+--- sits in the title next to the file; when the title has no room it moves
+--- to the footer, and when the kind list fits neither it becomes a count,
+--- "filter(2)". Both texts keep one cell of padding and leave a border cell
+--- free at each corner (they take at most width - 2 cells).
+function M.float_chrome(info, width)
+  local budget = width - 4 -- two border cells and two padding cells
+  local out = {}
+  local forms = filter_forms(info.filter)
+  local in_title = false
+  if info.title then
+    out.title = truncate(info.title, width)
+  else
+    local text
+    text, in_title = file_line(info, budget, { forms[1] })
+    if not in_title and forms[1] and not fits({ forms[1] }, budget) then
+      -- the kind list fits neither the title nor the footer: use the count
+      text, in_title = file_line(info, budget, { forms[2] })
+    end
+    out.title = text and (" " .. text .. " ") or nil
+  end
+  -- footer: parts are added by priority and shown in a fixed order
+  local order = { "source", "filter", "lsp", "help" }
+  local shown = {}
+  local function parts()
+    local list = {}
+    for _, k in ipairs(order) do
+      table.insert(list, shown[k])
+    end
+    return list
+  end
+  local function add(key, forms)
+    for _, form in ipairs(forms) do
+      shown[key] = form
+      if fits(parts(), budget) then
+        return true
+      end
+    end
+    shown[key] = nil
+    return false
+  end
+  local wanted = {
+    { "filter", forms, skip = in_title or #forms == 0 },
+    { "lsp", { "lsp: error" }, skip = not info.lsp_error },
+    { "source", { info.source } },
+    { "help", { "? help" } },
+  }
+  for _, w in ipairs(wanted) do
+    if not w.skip and not add(w[1], w[2]) then
+      break
+    end
+  end
+  local list = parts()
+  out.footer = #list > 0 and (" " .. table.concat(list, SEP) .. " ") or nil
+  return out
+end
+
+--- Pure winbar text of a float that has no border title (`border = "none"`
+--- or `title = false`): the file line cut to `width` cells, or "".
+function M.float_winbar(info, width)
+  local text = file_line(info, width - 2, filter_forms(info.filter))
+  return text and (" " .. text) or ""
+end
+
+local function chrome_info(v)
+  local m = v.src and model.peek(v.src)
+  local f = float_opts()
+  local kinds
+  if m and m.kind_set then
+    kinds = vim.tbl_keys(m.kind_set)
+    table.sort(kinds)
+  end
+  return {
+    file = source_name(v),
+    source = m and m.source or "no source",
+    filter = kinds,
+    lsp_error = (m and m.lsp_error and m.source == "treesitter") or false,
+    title = type(f.title) == "string" and f.title or nil,
+  }
+end
+
 local function float_win_config(v)
   local f = float_opts()
   local ref, rel, row_off = float_ref(v)
@@ -165,20 +330,19 @@ local function float_win_config(v)
     height = g.height,
     zindex = f.zindex,
   })
-  if has_border(f.border) then
-    cfg.border = f.border
-    if f.title ~= false then
-      local title = type(f.title) == "string" and f.title or (" qzss · " .. source_name(v) .. " ")
-      cfg.title = truncate(title, g.width)
-      cfg.title_pos = f.title_pos or "center"
-      local m = v.src and model.peek(v.src)
-      cfg.footer = truncate(" " .. table.concat(status_parts(m), " · ") .. " ", g.width)
-      cfg.footer_pos = "right"
-    end
+  cfg.border = has_border(f.border) and f.border or "none"
+  local winbar = ""
+  if has_border(f.border) and f.title ~= false then
+    local chrome = M.float_chrome(chrome_info(v), g.width)
+    -- "" clears a title/footer that no longer fits after a resize
+    cfg.title = chrome.title or ""
+    cfg.title_pos = f.title_pos or "center"
+    cfg.footer = chrome.footer or ""
+    cfg.footer_pos = "right"
   else
-    cfg.border = "none"
+    winbar = M.float_winbar(chrome_info(v), g.width):gsub("%%", "%%%%")
   end
-  return cfg
+  return cfg, winbar
 end
 
 --- Re-place a float after VimResized / WinResized / a title change.
@@ -186,10 +350,11 @@ function M.reposition(v)
   if v.mode ~= "float" or not api.nvim_win_is_valid(v.win) then
     return
   end
-  local cfg = float_win_config(v)
+  local cfg, winbar = float_win_config(v)
   if cfg.relative == "win" and not api.nvim_win_is_valid(cfg.win) then
     return
   end
+  vim.wo[v.win].winbar = winbar
   pcall(api.nvim_win_set_config, v.win, cfg)
 end
 
@@ -216,9 +381,7 @@ end
 
 local function set_title(v, m)
   if v.mode == "float" then
-    vim.wo[v.win].winbar = has_border(float_opts().border) and float_opts().title ~= false and ""
-      or (" qzss · " .. source_name(v):gsub("%%", "%%%%"))
-    M.reposition(v)
+    M.reposition(v) -- border title/footer, or the winbar without them
     return
   end
   local esc = function(s)

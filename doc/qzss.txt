@@ -380,6 +380,19 @@ on a narrow terminal the float always fits; fitting wins over min_*. The
 float is re-placed on |VimResized|, |TabEnter| and (relative = "win")
 |WinResized|. Invalid values make setup() raise "qzss: invalid option".
 
+Title and footer: the top border shows " qzss · <file> " and, while a
+filter is active, " · filter:<kinds>". The bottom border shows the source,
+"lsp: error" if the LSP request failed, and "? help". Both keep one cell of
+padding and stay clear of the border corners. On a narrow float, text that
+does not fit is dropped in whole parts, never cut mid-word. From kept
+longest to dropped first: file name, active filter, LSP error, source,
+"? help", the "qzss" name. A filter that does not fit beside the file moves
+to the footer; a kind list too long for either becomes a count, "filter(3)".
+Only the file name is shortened, once it stands alone, keeping its start
+and its extension. A string `title` is shown as given and the filter stays
+in the footer. `title = false` removes title and footer; then, and with
+`border = "none"`, a winbar shows the file and the active filter.
+
 An explicitly supplied global close_on_jump is inherited by floats unless
 layout.float.close_on_jump is also supplied. The float option accepts true,
 false, or "global". A nil field is absent and cannot override a default.
