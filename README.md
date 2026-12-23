@@ -101,7 +101,7 @@ Keys in the outline, sidebar or float (press `?` to see them):
 | `q` | Close (in the float `<Esc>` closes too) |
 | `?` | Key help |
 
-The outline follows the source cursor. Its title bar (the float's border title and footer) shows the file, the source in use, and an active filter. On a narrow terminal the sidebar shrinks so the source keeps at least half the width, or all but 30 columns. The float always fits on screen and follows terminal resizes. When you `:q` the last source window, the outline closes too, so Neovim exits (or the tab closes) as usual. Full reference: `:help qzss`.
+The outline follows the source cursor. Its title bar shows the file, the source in use, and an active filter. The float puts these on its border: file and active filter in the title, source and `? help` in the footer. A narrow float drops the least important parts whole (`? help` first, the file name last) instead of cutting them. On a narrow terminal the sidebar shrinks so the source keeps at least half the width, or all but 30 columns. The float always fits on screen and follows terminal resizes. When you `:q` the last source window, the outline closes too, so Neovim exits (or the tab closes) as usual. Full reference: `:help qzss`.
 
 ## Configuration
 
