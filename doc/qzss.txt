@@ -54,7 +54,11 @@ What it focuses on:
 ==============================================================================
 3. SETUP                                                           *qzss-setup*
 
-Calling setup is optional; the commands work with defaults. >lua
+Calling setup is optional; the commands work with defaults. One line picks
+the layout ("sidebar" is the default; see |qzss-float-presets|): >lua
+    require("qzss").setup({ layout = "float" })  -- or "panel"
+<
+A few more options: >lua
     require("qzss").setup({
       layout = { position = "right", width = 40, max_width = 80 },
       icons = "unicode",            -- "unicode" | "ascii" | "nerd" | table
@@ -133,6 +137,7 @@ Defaults: >lua
       detail_source = "merge",   -- "merge" | "treesitter" | "lsp"
       layout = { mode = "sidebar", position = "right", width = 36,
                  max_width = 64, float = { ... } },  -- |qzss-float|
+                                 -- or a name: "sidebar" | "float" | "panel"
       icons = "unicode",         -- "unicode" | "ascii" | "nerd" | { Kind = "x" }
       kind_labels = {},          -- { Interface = "iface" }, false hides labels
       show_kind = true,
@@ -357,8 +362,34 @@ not part of the API.
 ==============================================================================
 11. FLOAT LAYOUT                                                  *qzss-float*
 
-Set `layout.mode = "float"` (or use |:QzssFloat|) to show the outline in a
-floating window. Options (defaults): >lua
+Set `layout = "float"` (or use |:QzssFloat|) to show the outline in a
+floating window: >lua
+    require("qzss").setup({ layout = "float" })
+<
+                                                          *qzss-float-presets*
+`layout` accepts a name instead of a table:
+
+  "sidebar"             the sidebar split (default)
+  "float" / "palette"   a centered float that closes after a jump
+  "panel"               a float docked to the right edge, full height, that
+                        stays open after a jump
+
+"float" is `layout = { mode = "float" }`. "palette" and "panel" are float
+presets: a named base for `layout.float` that the fields you set override.
+`float = "panel"` is short for `float = { preset = "panel" }`: >lua
+    require("qzss").setup({ layout = "panel" })
+    require("qzss").setup({ layout = {
+      mode = "float",
+      float = { preset = "panel", width = 50 },
+    } })
+<
+"panel" sets position = "right", width = 0.35, height = 9999 (clamped to
+the full height) and close_on_jump = false; "palette" sets nothing. The
+names are expanded by setup(), so the active options always have the table
+shape below. An unknown name makes setup() raise "qzss: invalid option"
+with the valid names.
+
+All float options (defaults): >lua
     require("qzss").setup({ layout = { mode = "float", float = {
       relative = "editor",   -- "editor" | "win" (the source window)
       width = 0.5,           -- cells (>= 1) or fraction (0 < x < 1)
@@ -383,6 +414,8 @@ float is re-placed on |VimResized|, |TabEnter| and (relative = "win")
 An explicitly supplied global close_on_jump is inherited by floats unless
 layout.float.close_on_jump is also supplied. The float option accepts true,
 false, or "global". A nil field is absent and cannot override a default.
+A preset's close_on_jump ranks below both: explicit float option, then
+explicit global option, then preset, then default.
 If the source window closes, a float uses another normal source window in
 the same tab (preferring the same buffer), or closes if none remains.
 

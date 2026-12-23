@@ -20,7 +20,7 @@ It was written because general-purpose outline plugins made a few things hard to
 - **Folding keeps context.** A folded row still shows its marker, icon, name, signature and kind, plus `[+N]` hidden descendants. Fold state and the cursor row survive edits and refreshes.
 - **Exact jumps.** `<CR>` jumps to the symbol's name: correct line, and the correct byte column even after multibyte text. LSP UTF-16/UTF-32 offsets are converted with the client's encoding.
 - **Customisable.** Icons (presets or a table or a callback), names, details, kind labels, highlights and filters are all configurable. No Nerd Font is needed.
-- **Sidebar or float.** `layout.mode = "float"` or `:QzssFloat` shows the same outline in a centered floating window. Switch with `:QzssSidebar` / `:QzssFloat` while it is open. The cursor row, folds and filter are kept.
+- **Sidebar or float.** `layout = "float"` or `:QzssFloat` shows the same outline in a centered floating window; `layout = "panel"` docks a float that stays open. Switch with `:QzssSidebar` / `:QzssFloat` while it is open. The cursor row, folds and filter are kept.
 - **Lua API for your own UI.** Get symbols (with Tree-sitter + LSP merged), the symbol under the cursor, jumps, folds, filters and update events from `require("qzss")`. Use them for pickers, statuslines or keymaps. See [docs/api.md](docs/api.md).
 
 | TypeScript | TSX |
@@ -35,7 +35,7 @@ It was written because general-purpose outline plugins made a few things hard to
 | --- | --- |
 | ![Folded nodes keep icon, name, kind and child count](docs/images/terminal-rust-folded.png) | ![Custom configuration](docs/images/terminal-custom-ascii.png) |
 
-| Float (`:QzssFloat`, `layout.mode = "float"`) | Switched to the sidebar (`:QzssSidebar`): fold and filter kept |
+| Float (`:QzssFloat`, `layout = "float"`) | Switched to the sidebar (`:QzssSidebar`): fold and filter kept |
 | --- | --- |
 | ![Floating outline: rounded border, file title, source/filter footer, a folded impl](docs/images/terminal-float.png) | ![Same outline after :QzssSidebar, keeping the fold and the cursor row](docs/images/terminal-float-to-sidebar.png) |
 
@@ -105,7 +105,13 @@ The outline follows the source cursor. Its title bar (the float's border title a
 
 ## Configuration
 
-Defaults:
+`setup()` is optional. Most choices are one short line; the layout, for example:
+
+```lua
+require("qzss").setup({ layout = "float" })  -- "sidebar" (default) | "float" | "panel"
+```
+
+All options with their defaults:
 
 ```lua
 require("qzss").setup({
@@ -198,7 +204,29 @@ require("qzss").setup({ detail_source = "lsp" })
 
 ### Float layout
 
-The float is sized and placed relative to the editor (or to the source window with `relative = "win"`). Sizes are cells (`>= 1`) or fractions (`0 < x < 1`). They are limited to `min_*`/`max_*` and then to what fits, so the float always fits a small terminal. It follows `VimResized`. Full option list: [docs/api.md#layout-sidebar-and-float](docs/api.md#layout-sidebar-and-float) or `:help qzss-float`.
+Pick the layout by name:
+
+| `layout =` | What `:Qzss` shows |
+| --- | --- |
+| `"sidebar"` | The sidebar split (default) |
+| `"float"` or `"palette"` | A centered float that closes after a jump: open, find, jump, gone |
+| `"panel"` | A float used like a panel: docked to the right edge, full height, stays open after a jump |
+
+```lua
+require("qzss").setup({ layout = "panel" })
+```
+
+`"palette"` and `"panel"` are float presets. A preset is a base, and the fields you set override it:
+
+```lua
+require("qzss").setup({
+  layout = { mode = "float", float = { preset = "panel", width = 50, border = "single" } },
+})
+```
+
+`float = "panel"` is short for `float = { preset = "panel" }`. Without `mode = "float"` the sidebar stays the default and `:QzssFloat` opens the panel. `layout = "float"` is the same as `layout = { mode = "float" }`.
+
+Or set every field yourself. The float is sized and placed relative to the editor (or to the source window with `relative = "win"`). Sizes are cells (`>= 1`) or fractions (`0 < x < 1`). They are limited to `min_*`/`max_*` and then to what fits, so the float always fits a small terminal. It follows `VimResized`. Full option list: [docs/api.md#layout-sidebar-and-float](docs/api.md#layout-sidebar-and-float) or `:help qzss-float`.
 
 ```lua
 require("qzss").setup({
@@ -230,7 +258,7 @@ Float by default, sidebar on another key:
 
 <!-- example: readme-float -->
 ```lua
-require("qzss").setup({ layout = { mode = "float" } })
+require("qzss").setup({ layout = "float" })
 -- :Qzss now toggles the float. Keep a key for the sidebar too:
 vim.keymap.set("n", "<leader>o", "<cmd>Qzss<cr>", { desc = "Outline (float)" })
 vim.keymap.set("n", "<leader>O", function()

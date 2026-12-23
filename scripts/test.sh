@@ -51,7 +51,7 @@ for s in $suites; do
         echo "ok   doc/qzss.txt helptags"
         # `:help qzss` (named by the ? popup and README) must open the top of
         # the file; other documented tags must resolve too.
-        for t in qzss qzss-commands :QzssFilter qzss-limitations qzss-api qzss-float :QzssFloat :QzssSidebar qzss.request_symbols\(\); do
+        for t in qzss qzss-commands :QzssFilter qzss-limitations qzss-api qzss-float qzss-float-presets :QzssFloat :QzssSidebar qzss.request_symbols\(\); do
           r=$(nvim --clean --headless --cmd "set rtp^=$tmp" -c "help $t" \
             -c 'lua io.stdout:write(vim.fn.expand("%:t")..":"..vim.fn.line("."))' -c 'qa!' 2>&1 | tail -1)
           case "$t:$r" in
