@@ -188,6 +188,18 @@ Every kind has a group `Qzss{Kind}` linked to a classic group (e.g.
   QzssKeyword     `impl` / `for` in Rust impls       (Keyword)
   QzssTraitName   trait in a trait impl              (Special)
   QzssSelfType    self type of an impl               (Type)
+  QzssFloat       float text and background          (NormalFloat)
+  QzssFloatBorder float border                       (FloatBorder, see below)
+  QzssFloatTitle  float title                        (FloatTitle)
+  QzssFloatFooter float footer                       (FloatFooter)
+
+The whole float is drawn with the `QzssFloat*` groups, including the area
+below the last row. The float always has a visible edge: when the
+colorscheme's `FloatBorder` nearly matches the backgrounds around it,
+`QzssFloatBorder` gets a color mixed from the colorscheme's own text and
+background colors, re-derived on |:colorscheme|. A border that is already
+visible is left alone, and so is one you set yourself, e.g.
+`highlights = { FloatBorder = { fg = "#7aa2f7" } }`.
 
 Override with the `highlights` option (the `Qzss` prefix is optional) or by
 defining the groups in your colorscheme. Defaults are re-applied on

@@ -100,6 +100,8 @@ How the float is sized and placed:
 
 An explicitly supplied global `close_on_jump` also applies to the float unless you supply a `layout.float.close_on_jump` override. The float-specific value accepts `true`, `false`, or `"global"`. With neither setting supplied, the sidebar stays open on jump and the float closes. Lua table fields set to `nil` are absent; use `"global"` when you need explicit inheritance.
 
+The float is drawn with its own highlight groups (`QzssFloat`, `QzssFloatBorder`, `QzssFloatTitle`, `QzssFloatFooter`), which follow the colorscheme's float groups. qzss keeps the border visible in every colorscheme; set `highlights = { FloatBorder = ... }` to choose it yourself. See "Kinds and highlights" in the README or `:help qzss-highlights`.
+
 Keys and behaviour specific to the float:
 
 | | Sidebar | Float |
