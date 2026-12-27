@@ -107,7 +107,7 @@ A float preset is a named base for `layout.float`. Fields you set next to `prese
 | Preset | Sets | Use |
 | --- | --- | --- |
 | `"palette"` | nothing (the defaults above) | Centered, closes after a jump: open, find, jump, gone |
-| `"panel"` | `position = "right"`, `width = 0.35`, `height = 9999` (clamped to the full reference height), `close_on_jump = false` | Docked to the right edge, stays open after a jump |
+| `"panel"` | `position = "right"`, `width = 0.35`, `height = 9999` (clamped to the full reference height), `fit = false`, `close_on_jump = false` | Docked to the right edge, stays open after a jump |
 
 <!-- example: layout-presets -->
 ```lua

@@ -119,7 +119,7 @@ do
     want.float = vim.tbl_extend("force", want.float, float or {})
     return want
   end
-  local PANEL = { position = "right", width = 0.35, height = 9999, close_on_jump = false }
+  local PANEL = { position = "right", width = 0.35, height = 9999, fit = false, close_on_jump = false }
 
   -- string shorthand == { mode = ... }; options keep the plain table shape
   T.same(layout({ layout = "float" }), layout({ layout = { mode = "float" } }), 'layout = "float" equals layout = { mode = "float" }')

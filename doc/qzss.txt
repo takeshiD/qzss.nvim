@@ -395,10 +395,10 @@ presets: a named base for `layout.float` that the fields you set override.
     } })
 <
 "panel" sets position = "right", width = 0.35, height = 9999 (clamped to
-the full height) and close_on_jump = false; "palette" sets nothing. The
-names are expanded by setup(), so the active options always have the table
-shape below. An unknown name makes setup() raise "qzss: invalid option"
-with the valid names.
+the full height), fit = false and close_on_jump = false; "palette" sets
+nothing. The names are expanded by setup(), so the active options always
+have the table shape below. An unknown name makes setup() raise
+"qzss: invalid option" with the valid names.
 
 All float options (defaults): >lua
     require("qzss").setup({ layout = { mode = "float", float = {

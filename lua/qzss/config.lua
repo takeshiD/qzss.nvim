@@ -107,6 +107,7 @@ local FLOAT_PRESETS = {
     position = "right",
     width = 0.35,
     height = 9999, -- more rows than any reference area: clamped to all of it
+    fit = false, -- a panel keeps its place and size; it does not shrink to its rows
     close_on_jump = false,
   },
 }
