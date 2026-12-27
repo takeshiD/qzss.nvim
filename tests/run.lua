@@ -362,6 +362,112 @@ do
   qzss.setup({})
 end
 
+---------------------------------------------------------------- float highlights
+do
+  local kinds = require("qzss.kinds")
+  local function raw(name)
+    return api.nvim_get_hl(0, { name = name })
+  end
+  local function hl(name)
+    return api.nvim_get_hl(0, { name = name, link = false })
+  end
+
+  -- pure edge derivation with fixed colors
+  T.eq(kinds.contrast(0x000000, 0xffffff), 21, "contrast: black on white is 21")
+  T.eq(kinds.contrast(0x16181a, 0x16181a), 1, "contrast: same color is 1")
+  T.eq(kinds.blend(0xffffff, 0x000000, 0.5), 0x808080, "blend: half white into black")
+  T.eq(kinds.blend(0x102030, 0xa0b0c0, 0), 0xa0b0c0, "blend: t=0 keeps the base")
+  T.eq(kinds.float_edge(0x859289, 0x3d484d, 0x3d484d, 0x2d353b, 0xd3c6aa), nil, "edge: a clearly visible border is kept (everforest)")
+  T.eq(kinds.float_edge(nil, 0x07080d, 0x07080d, 0x14161b, 0xe0e2ea), nil, "edge: a border without fg draws in the text color and is kept (default)")
+  T.eq(kinds.float_edge(0x767676, 0x767676, 0x3a3a3a, 0x1c1c1c, 0xc7c7c7), nil, "edge: a solid band that stands out from the editor is kept (habamax)")
+  local cyber = kinds.float_edge(0x3c4048, 0x16181a, 0x16181a, 0x16181a, 0xffffff)
+  T.ok(cyber and kinds.contrast(cyber, 0x16181a) >= 3, "edge: a border close to both backgrounds is replaced (cyberdream)")
+  T.ok(cyber and kinds.contrast(cyber, 0x16181a) < kinds.contrast(0xffffff, 0x16181a) / 2, "edge: the derived border stays quieter than the text")
+  local cat = kinds.float_edge(0x11111b, nil, 0x181825, 0x1e1e2e, 0xcdd6f4)
+  T.ok(cat and kinds.contrast(cat, 0x181825) >= 3, "edge: a border darker than a dark float is replaced (catppuccin)")
+  local light = kinds.float_edge(0xeeeeee, nil, 0xf4f4f4, 0xffffff, 0x202020)
+  T.ok(light and kinds.contrast(light, 0xf4f4f4) >= 3 and light < 0xf4f4f4, "edge: light backgrounds get a darker border")
+  T.eq(kinds.float_edge(0x808080, nil, 0x7f7f7f, 0x808080, 0x858585), 0x858585, "edge: a low-contrast scheme falls back to its text color")
+
+  -- groups
+  vim.cmd("colorscheme default")
+  qzss.setup({})
+  T.eq(raw("QzssFloat").link, "NormalFloat", "QzssFloat links to NormalFloat")
+  T.eq(raw("QzssFloatTitle").link, "FloatTitle", "QzssFloatTitle links to FloatTitle")
+  T.eq(raw("QzssFloatFooter").link, "FloatFooter", "QzssFloatFooter links to FloatFooter")
+  T.eq(raw("QzssFloatBorder").link, "FloatBorder", "QzssFloatBorder links to FloatBorder when the border is visible")
+
+  -- the float window uses them for every part of its surface; the sidebar does not
+  vim.cmd("edit! " .. root .. "/tests/fixtures/rust/src/lib.rs")
+  qzss.open({ mode = "float" })
+  local win = qzss.get_view().winid
+  local whl = vim.wo[win].winhighlight
+  for _, pair in ipairs({
+    "Normal:QzssFloat", "NormalFloat:QzssFloat", "EndOfBuffer:QzssFloat", "FloatBorder:QzssFloatBorder",
+    "FloatTitle:QzssFloatTitle", "FloatFooter:QzssFloatFooter", "WinBar:QzssFloat", "WinBarNC:QzssFloat",
+  }) do
+    T.ok(vim.tbl_contains(vim.split(whl, ","), pair), "float winhighlight has " .. pair)
+  end
+  qzss.open({ mode = "sidebar" })
+  T.eq(vim.wo[qzss.get_view().winid].winhighlight, "", "sidebar gets no float winhighlight")
+  T.eq(vim.wo[vim.fn.win_getid(vim.fn.winnr("#"))].winhighlight, "", "source window winhighlight untouched")
+  T.eq(vim.go.winhighlight, "", "global winhighlight untouched")
+  qzss.close()
+
+  -- a colorscheme whose border disappears gets a derived one, re-derived on :colorscheme
+  local dir = vim.fn.tempname()
+  vim.fn.mkdir(dir .. "/colors", "p")
+  vim.fn.writefile({
+    'vim.cmd("highlight clear")',
+    'vim.g.colors_name = "qzss_dim"',
+    'vim.api.nvim_set_hl(0, "Normal", { fg = "#ffffff", bg = "#16181a" })',
+    'vim.api.nvim_set_hl(0, "NormalFloat", { fg = "#ffffff", bg = "#16181a" })',
+    'vim.api.nvim_set_hl(0, "FloatBorder", { fg = "#3c4048", bg = "#16181a" })',
+  }, dir .. "/colors/qzss_dim.lua")
+  vim.opt.runtimepath:prepend(dir)
+  vim.cmd("colorscheme qzss_dim")
+  local b = raw("QzssFloatBorder")
+  T.ok(b.fg and kinds.contrast(b.fg, 0x16181a) >= 3, "invisible border: QzssFloatBorder gets a visible derived color")
+  T.eq(b.bg, 0x16181a, "derived border keeps the colorscheme's border background")
+  T.eq(hl("FloatBorder").fg, 0x3c4048, "the colorscheme's own FloatBorder is not modified")
+  -- a colorscheme change that does not clear highlights still re-derives
+  api.nvim_set_hl(0, "NormalFloat", { fg = "#00ff00", bg = "#16181a" })
+  api.nvim_exec_autocmds("ColorScheme", { pattern = "x" })
+  T.ok(raw("QzssFloatBorder").fg ~= b.fg, "a stale derived border is replaced without :highlight clear")
+  api.nvim_set_hl(0, "FloatBorder", { fg = "#00ff00", bg = "#16181a" })
+  api.nvim_exec_autocmds("ColorScheme", { pattern = "x" })
+  T.eq(raw("QzssFloatBorder").link, "FloatBorder", "derived border is dropped once the scheme's border is visible")
+  vim.cmd("colorscheme habamax")
+  T.eq(raw("QzssFloatBorder").link, "FloatBorder", "a visible colorscheme border is left untouched (habamax)")
+
+  -- user overrides win, also for an invisible border and after :colorscheme
+  vim.cmd("colorscheme qzss_dim")
+  qzss.setup({ highlights = { FloatBorder = { fg = "#17191b" }, Float = { bg = "#101010" }, QzssFloatTitle = "Title" } })
+  T.eq(raw("QzssFloatBorder").fg, 0x17191b, "highlights.FloatBorder wins over the edge guarantee")
+  T.eq(raw("QzssFloat").bg, 0x101010, "highlights.Float overrides the float surface")
+  T.eq(raw("QzssFloatTitle").link, "Title", "highlights.QzssFloatTitle (prefixed) overrides the title")
+  vim.cmd("colorscheme qzss_dim")
+  T.eq(raw("QzssFloatBorder").fg, 0x17191b, "FloatBorder override survives :colorscheme")
+  T.eq(raw("QzssFloat").bg, 0x101010, "Float override survives :colorscheme")
+  qzss.setup({ highlights = { FloatBorder = "FloatBorder" } })
+  T.eq(raw("QzssFloatBorder").link, "FloatBorder", "an explicit link to the invisible FloatBorder is respected")
+  -- the edge is measured against the user's float background
+  qzss.setup({ highlights = { Float = { fg = "#ffffff", bg = "#3c4048" } } })
+  vim.cmd("colorscheme qzss_dim")
+  local on_user_bg = raw("QzssFloatBorder")
+  T.ok(on_user_bg.fg and kinds.contrast(on_user_bg.fg, 0x16181a) >= 3, "border derived against the border cell when only Float is overridden")
+  -- a QzssFloatBorder defined outside qzss (colorscheme / :highlight) is kept
+  qzss.setup({})
+  vim.cmd("colorscheme qzss_dim")
+  vim.cmd("highlight QzssFloatBorder guifg=#123456")
+  api.nvim_exec_autocmds("ColorScheme", { pattern = "x" })
+  T.eq(raw("QzssFloatBorder").fg, 0x123456, ":highlight QzssFloatBorder is not overwritten")
+
+  vim.opt.runtimepath:remove(dir)
+  vim.cmd("colorscheme default")
+  qzss.setup({})
+end
+
 ---------------------------------------------------------------- LSP position encodings
 do
   local b = api.nvim_create_buf(false, true)

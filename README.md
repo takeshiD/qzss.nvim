@@ -219,6 +219,15 @@ Each kind has a highlight group `Qzss<Kind>` linked to a standard group (`QzssCl
 - `QzssKindLabel`: Comment colour in italic, re-derived on `:colorscheme`.
 - `QzssFold`, `QzssFoldCount`.
 - `QzssKeyword`, `QzssTraitName`, `QzssSelfType`: the parts of a Rust impl row.
+- `QzssFloat`, `QzssFloatBorder`, `QzssFloatTitle`, `QzssFloatFooter`: the float's surface, linked to `NormalFloat`, `FloatBorder`, `FloatTitle` and `FloatFooter`. The whole float is drawn with them, including the area below the last row.
+
+The float always has a visible edge. When the colorscheme's `FloatBorder` nearly matches the backgrounds around it, `QzssFloatBorder` gets a colour mixed from the scheme's own text and background colours instead, re-derived on `:colorscheme`. A border that is already visible is left alone, and so is one you set yourself:
+
+```lua
+require("qzss").setup({
+  highlights = { FloatBorder = { fg = "#7aa2f7" }, Float = "Normal" },
+})
+```
 
 Override them in `highlights` (the `Qzss` prefix is optional) or in your colorscheme. User overrides win over the defaults, including after `:colorscheme`.
 

@@ -8,6 +8,7 @@ local config = require("qzss.config")
 local render = require("qzss.render")
 local model = require("qzss.model")
 local events = require("qzss.events")
+local kinds = require("qzss.kinds")
 
 local M = {}
 local api = vim.api
@@ -434,6 +435,11 @@ local function set_win_opts(v)
   wo.winblend = v.mode == "float" and float_opts().winblend or 0
   wo.winbar = ""
   wo.fillchars = "eob: "
+  if v.mode == "float" then
+    -- one surface: rows, the area below the last row (some colorschemes give
+    -- EndOfBuffer its own background), border, title and footer
+    api.nvim_set_option_value("winhighlight", kinds.float_winhighlight, { win = v.win, scope = "local" })
+  end
 end
 
 local function open_window(v, enter)
@@ -605,6 +611,7 @@ function M.help()
     border = "single",
     zindex = 100,
   })
+  api.nvim_set_option_value("winhighlight", kinds.float_winhighlight, { win = win, scope = "local" })
   for _, k in ipairs({ "q", "<Esc>", "?" }) do
     vim.keymap.set("n", k, function()
       pcall(api.nvim_win_close, win, true)
