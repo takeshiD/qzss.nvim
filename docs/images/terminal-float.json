@@ -3,46 +3,46 @@
     "cols": 165,
     "rows": 35,
     "cursor": {
-      "x": 41,
+      "x": 43,
       "y": 14,
       "visible": true
     },
     "lines": [
       " 19 impl Default for MyStruct<i32> {",
       " 20     fn default() -> Self {",
-      " 21         Self { value: 0 }           ╭───────────────────────────────── qzss · lib.rs ──────────────────────────────────╮",
-      " 22     }                               │▾ ◈ Shape<T>  trait                                                               │",
-      " 23 }                                   │    π SIDES: usize  const                                                         │",
-      " 24                                     │    ≔ Output  assoc type                                                          │",
-      " 25 impl<T> Shape<T> for MyStruct<T>    │    ⓜ area(&self) -> T  method                                                    │",
-      " 26 where                               │▾ ◆ MyStruct<T>  struct                                                           │",
-      " 27     T: Copy + Display,              │    ▪ value: T  field                                                             │",
-      " 28 {                                   │▾ ⋄ Mode  enum                                                                    │",
-      " 29     const SIDES: usize = 4;         │    · Fast  variant                                                               │",
-      " 30     type Output = T;                │    · Slow(u8)  variant                                                           │",
-      " 31                                     │▾ ⊃ impl Default for MyStruct<i32>  impl trait                                    │",
-      " 32     fn area(&self) -> T {           │    ⓜ default() -> Self  method                                                   │",
-      " 33         fn helper<U: Copy>(u: U) -> │▸ ⊃ impl<T> Shape<T> for MyStruct<T> [+4] where T: Copy + Display  impl trait     │",
-      " 34             u                       │▾ ⊂ impl<T: Clone> MyStruct<T>  impl                                              │",
-      " 35         }                           │    ⓜ new(value: T) -> Self  method                                               │",
-      " 36         helper(self.value)          │    ⓜ map<U, F>(self, f: F) -> MyStruct<U> where F: FnOnce(T) -> U  method        │",
-      " 37     }                               │  ƒ largest<T: PartialOrd + Copy>(items: &[T]) -> T  fn                           │",
-      " 38 }                                   │▾ ▣ inner  mod                                                                    │",
-      " 39                                     │    π LIMIT: u32  const                                                           │",
-      " 40 impl<T: Clone> MyStruct<T> {        │                                                                                  │",
-      " 41     pub fn new(value: T) -> Self {  │                                                                                  │",
-      " 42         Self { value }              │                                                                                  │",
-      " 43     }                               │                                                                                  │",
-      " 44                                     │                                                                                  │",
-      " 45     pub fn map<U, F>(self, f: F) -> │                                                                                  │",
-      " 46     where                           │                                                                                  │",
-      " 47         F: FnOnce(T) -> U,          │                                                                                  │",
-      " 48     {                               ╰───────────────────────────────────────────────────────────── treesitter · ? help ╯",
+      " 21         Self { value: 0 }             ╭─────────────────────────────── qzss · lib.rs ────────────────────────────────╮",
+      " 22     }                                 │▾ ◈ Shape<T>  trait                                                           │",
+      " 23 }                                     │    π SIDES: usize  const                                                     │",
+      " 24                                       │    ≔ Output  assoc type                                                      │",
+      " 25 impl<T> Shape<T> for MyStruct<T>      │    ⓜ area(&self) -> T  method                                                │",
+      " 26 where                                 │▾ ◆ MyStruct<T>  struct                                                       │",
+      " 27     T: Copy + Display,                │    ▪ value: T  field                                                         │",
+      " 28 {                                     │▾ ⋄ Mode  enum                                                                │",
+      " 29     const SIDES: usize = 4;           │    · Fast  variant                                                           │",
+      " 30     type Output = T;                  │    · Slow(u8)  variant                                                       │",
+      " 31                                       │▾ ⊃ impl Default for MyStruct<i32>  impl trait                                │",
+      " 32     fn area(&self) -> T {             │    ⓜ default() -> Self  method                                               │",
+      " 33         fn helper<U: Copy>(u: U) -> U │▸ ⊃ impl<T> Shape<T> for MyStruct<T> [+4] where T: Copy + Display  impl trait │",
+      " 34             u                         │▾ ⊂ impl<T: Clone> MyStruct<T>  impl                                          │",
+      " 35         }                             │    ⓜ new(value: T) -> Self  method                                           │",
+      " 36         helper(self.value)            │    ⓜ map<U, F>(self, f: F) -> MyStruct<U> where F: FnOnce(T) -> U  method    │",
+      " 37     }                                 │  ƒ largest<T: PartialOrd + Copy>(items: &[T]) -> T  fn                       │",
+      " 38 }                                     │▾ ▣ inner  mod                                                                │",
+      " 39                                       │    π LIMIT: u32  const                                                       │",
+      " 40 impl<T: Clone> MyStruct<T> {          ╰───────────────────────────────────────────────────────── treesitter · ? help ╯",
+      " 41     pub fn new(value: T) -> Self {",
+      " 42         Self { value }",
+      " 43     }",
+      " 44",
+      " 45     pub fn map<U, F>(self, f: F) -> MyStruct<U>",
+      " 46     where",
+      " 47         F: FnOnce(T) -> U,",
+      " 48     {",
       " 49         MyStruct { value: f(self.value) }",
       " 50     }",
       " 51 }",
       "tests/fixtures/rust/src/lib.rs                                                                                                                     19,1           69%",
-      "/impl<T> Shape                                                                                                                                     12,1          All"
+      "/impl<T> Shape                                                                                                                                     12,1           All"
     ],
     "exited": null,
     "exitSignal": null,
@@ -180,7 +180,7 @@
     {
       "row": 2,
       "col": 4,
-      "text": "        Self { value: 0 }           ",
+      "text": "        Self { value: 0 }             ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -188,8 +188,8 @@
     },
     {
       "row": 2,
-      "col": 40,
-      "text": "╭─────────────────────────────────",
+      "col": 42,
+      "text": "╭───────────────────────────────",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#07080d"
@@ -201,14 +201,14 @@
       "text": " qzss · lib.rs ",
       "style": {
         "fg": "#e0e2ea",
-        "bg": "#14161b",
+        "bg": "#07080d",
         "bold": true
       }
     },
     {
       "row": 2,
       "col": 89,
-      "text": "──────────────────────────────────╮",
+      "text": "────────────────────────────────╮",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#07080d"
@@ -216,8 +216,8 @@
     },
     {
       "row": 2,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -234,7 +234,7 @@
     {
       "row": 3,
       "col": 4,
-      "text": "    }                               ",
+      "text": "    }                                 ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -242,7 +242,7 @@
     },
     {
       "row": 3,
-      "col": 40,
+      "col": 42,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -251,26 +251,8 @@
     },
     {
       "row": 3,
-      "col": 41,
-      "text": "▾",
-      "style": {
-        "fg": "#8cf8f7",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 3,
-      "col": 42,
-      "text": " ",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 3,
       "col": 43,
-      "text": "◈",
+      "text": "▾",
       "style": {
         "fg": "#8cf8f7",
         "bg": "#07080d"
@@ -288,6 +270,24 @@
     {
       "row": 3,
       "col": 45,
+      "text": "◈",
+      "style": {
+        "fg": "#8cf8f7",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 3,
+      "col": 46,
+      "text": " ",
+      "style": {
+        "fg": "#e0e2ea",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 3,
+      "col": 47,
       "text": "Shape",
       "style": {
         "fg": "#8cf8f7",
@@ -296,7 +296,7 @@
     },
     {
       "row": 3,
-      "col": 50,
+      "col": 52,
       "text": "<T>",
       "style": {
         "fg": "#9b9ea4",
@@ -305,7 +305,7 @@
     },
     {
       "row": 3,
-      "col": 53,
+      "col": 55,
       "text": "  ",
       "style": {
         "fg": "#e0e2ea",
@@ -314,7 +314,7 @@
     },
     {
       "row": 3,
-      "col": 55,
+      "col": 57,
       "text": "trait",
       "style": {
         "fg": "#9b9ea4",
@@ -324,15 +324,15 @@
     },
     {
       "row": 3,
-      "col": 60,
-      "text": "                                                               ",
+      "col": 62,
+      "text": "                                                           ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 3,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -341,8 +341,8 @@
     },
     {
       "row": 3,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -359,7 +359,7 @@
     {
       "row": 4,
       "col": 4,
-      "text": "}                                   ",
+      "text": "}                                     ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -367,7 +367,7 @@
     },
     {
       "row": 4,
-      "col": 40,
+      "col": 42,
       "text": "│  ",
       "style": {
         "fg": "#e0e2ea",
@@ -376,7 +376,7 @@
     },
     {
       "row": 4,
-      "col": 43,
+      "col": 45,
       "text": " ",
       "style": {
         "fg": "#8cf8f7",
@@ -385,7 +385,7 @@
     },
     {
       "row": 4,
-      "col": 44,
+      "col": 46,
       "text": " π SIDES",
       "style": {
         "fg": "#e0e2ea",
@@ -394,7 +394,7 @@
     },
     {
       "row": 4,
-      "col": 52,
+      "col": 54,
       "text": ": usize",
       "style": {
         "fg": "#9b9ea4",
@@ -403,7 +403,7 @@
     },
     {
       "row": 4,
-      "col": 59,
+      "col": 61,
       "text": "  ",
       "style": {
         "fg": "#e0e2ea",
@@ -412,7 +412,7 @@
     },
     {
       "row": 4,
-      "col": 61,
+      "col": 63,
       "text": "const",
       "style": {
         "fg": "#9b9ea4",
@@ -422,15 +422,15 @@
     },
     {
       "row": 4,
-      "col": 66,
-      "text": "                                                         ",
+      "col": 68,
+      "text": "                                                     ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 4,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -439,8 +439,8 @@
     },
     {
       "row": 4,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -457,7 +457,7 @@
     {
       "row": 5,
       "col": 4,
-      "text": "                                    ",
+      "text": "                                      ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -465,7 +465,7 @@
     },
     {
       "row": 5,
-      "col": 40,
+      "col": 42,
       "text": "│  ",
       "style": {
         "fg": "#e0e2ea",
@@ -474,7 +474,7 @@
     },
     {
       "row": 5,
-      "col": 43,
+      "col": 45,
       "text": " ",
       "style": {
         "fg": "#8cf8f7",
@@ -483,7 +483,7 @@
     },
     {
       "row": 5,
-      "col": 44,
+      "col": 46,
       "text": " ≔ Output  ",
       "style": {
         "fg": "#e0e2ea",
@@ -492,7 +492,7 @@
     },
     {
       "row": 5,
-      "col": 55,
+      "col": 57,
       "text": "assoc type",
       "style": {
         "fg": "#9b9ea4",
@@ -502,15 +502,15 @@
     },
     {
       "row": 5,
-      "col": 65,
-      "text": "                                                          ",
+      "col": 67,
+      "text": "                                                      ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 5,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -519,8 +519,8 @@
     },
     {
       "row": 5,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -575,7 +575,7 @@
     {
       "row": 6,
       "col": 24,
-      "text": " MyStruct<T>    ",
+      "text": " MyStruct<T>      ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -583,7 +583,7 @@
     },
     {
       "row": 6,
-      "col": 40,
+      "col": 42,
       "text": "│  ",
       "style": {
         "fg": "#e0e2ea",
@@ -592,26 +592,8 @@
     },
     {
       "row": 6,
-      "col": 43,
-      "text": " ",
-      "style": {
-        "fg": "#8cf8f7",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 6,
-      "col": 44,
-      "text": " ",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 6,
       "col": 45,
-      "text": "ⓜ",
+      "text": " ",
       "style": {
         "fg": "#8cf8f7",
         "bg": "#07080d"
@@ -629,6 +611,24 @@
     {
       "row": 6,
       "col": 47,
+      "text": "ⓜ",
+      "style": {
+        "fg": "#8cf8f7",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 6,
+      "col": 48,
+      "text": " ",
+      "style": {
+        "fg": "#e0e2ea",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 6,
+      "col": 49,
       "text": "area",
       "style": {
         "fg": "#8cf8f7",
@@ -637,7 +637,7 @@
     },
     {
       "row": 6,
-      "col": 51,
+      "col": 53,
       "text": "(&self) -> T",
       "style": {
         "fg": "#9b9ea4",
@@ -646,7 +646,7 @@
     },
     {
       "row": 6,
-      "col": 63,
+      "col": 65,
       "text": "  ",
       "style": {
         "fg": "#e0e2ea",
@@ -655,7 +655,7 @@
     },
     {
       "row": 6,
-      "col": 65,
+      "col": 67,
       "text": "method",
       "style": {
         "fg": "#9b9ea4",
@@ -665,15 +665,15 @@
     },
     {
       "row": 6,
-      "col": 71,
-      "text": "                                                    ",
+      "col": 73,
+      "text": "                                                ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 6,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -682,8 +682,8 @@
     },
     {
       "row": 6,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -710,7 +710,7 @@
     {
       "row": 7,
       "col": 9,
-      "text": "                               ",
+      "text": "                                 ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -718,7 +718,7 @@
     },
     {
       "row": 7,
-      "col": 40,
+      "col": 42,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -727,7 +727,7 @@
     },
     {
       "row": 7,
-      "col": 41,
+      "col": 43,
       "text": "▾",
       "style": {
         "fg": "#8cf8f7",
@@ -736,7 +736,7 @@
     },
     {
       "row": 7,
-      "col": 42,
+      "col": 44,
       "text": " ◆ MyStruct",
       "style": {
         "fg": "#e0e2ea",
@@ -745,7 +745,7 @@
     },
     {
       "row": 7,
-      "col": 53,
+      "col": 55,
       "text": "<T>",
       "style": {
         "fg": "#9b9ea4",
@@ -754,7 +754,7 @@
     },
     {
       "row": 7,
-      "col": 56,
+      "col": 58,
       "text": "  ",
       "style": {
         "fg": "#e0e2ea",
@@ -763,7 +763,7 @@
     },
     {
       "row": 7,
-      "col": 58,
+      "col": 60,
       "text": "struct",
       "style": {
         "fg": "#9b9ea4",
@@ -773,15 +773,15 @@
     },
     {
       "row": 7,
-      "col": 64,
-      "text": "                                                           ",
+      "col": 66,
+      "text": "                                                       ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 7,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -790,8 +790,8 @@
     },
     {
       "row": 7,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -808,7 +808,7 @@
     {
       "row": 8,
       "col": 4,
-      "text": "    T: Copy + Display,              ",
+      "text": "    T: Copy + Display,                ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -816,7 +816,7 @@
     },
     {
       "row": 8,
-      "col": 40,
+      "col": 42,
       "text": "│  ",
       "style": {
         "fg": "#e0e2ea",
@@ -825,28 +825,10 @@
     },
     {
       "row": 8,
-      "col": 43,
+      "col": 45,
       "text": " ",
       "style": {
         "fg": "#8cf8f7",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 8,
-      "col": 44,
-      "text": " ",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 8,
-      "col": 45,
-      "text": "▪",
-      "style": {
-        "fg": "#a6dbff",
         "bg": "#07080d"
       }
     },
@@ -862,6 +844,24 @@
     {
       "row": 8,
       "col": 47,
+      "text": "▪",
+      "style": {
+        "fg": "#a6dbff",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 8,
+      "col": 48,
+      "text": " ",
+      "style": {
+        "fg": "#e0e2ea",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 8,
+      "col": 49,
       "text": "value",
       "style": {
         "fg": "#a6dbff",
@@ -870,7 +870,7 @@
     },
     {
       "row": 8,
-      "col": 52,
+      "col": 54,
       "text": ": T",
       "style": {
         "fg": "#9b9ea4",
@@ -879,7 +879,7 @@
     },
     {
       "row": 8,
-      "col": 55,
+      "col": 57,
       "text": "  ",
       "style": {
         "fg": "#e0e2ea",
@@ -888,7 +888,7 @@
     },
     {
       "row": 8,
-      "col": 57,
+      "col": 59,
       "text": "field",
       "style": {
         "fg": "#9b9ea4",
@@ -898,15 +898,15 @@
     },
     {
       "row": 8,
-      "col": 62,
-      "text": "                                                             ",
+      "col": 64,
+      "text": "                                                         ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 8,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -915,8 +915,8 @@
     },
     {
       "row": 8,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -933,7 +933,7 @@
     {
       "row": 9,
       "col": 4,
-      "text": "{                                   ",
+      "text": "{                                     ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -941,7 +941,7 @@
     },
     {
       "row": 9,
-      "col": 40,
+      "col": 42,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -950,7 +950,7 @@
     },
     {
       "row": 9,
-      "col": 41,
+      "col": 43,
       "text": "▾",
       "style": {
         "fg": "#8cf8f7",
@@ -959,7 +959,7 @@
     },
     {
       "row": 9,
-      "col": 42,
+      "col": 44,
       "text": " ⋄ Mode  ",
       "style": {
         "fg": "#e0e2ea",
@@ -968,7 +968,7 @@
     },
     {
       "row": 9,
-      "col": 51,
+      "col": 53,
       "text": "enum",
       "style": {
         "fg": "#9b9ea4",
@@ -978,15 +978,15 @@
     },
     {
       "row": 9,
-      "col": 55,
-      "text": "                                                                    ",
+      "col": 57,
+      "text": "                                                                ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 9,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -995,8 +995,8 @@
     },
     {
       "row": 9,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -1013,7 +1013,7 @@
     {
       "row": 10,
       "col": 4,
-      "text": "    const SIDES: usize = 4;         ",
+      "text": "    const SIDES: usize = 4;           ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -1021,7 +1021,7 @@
     },
     {
       "row": 10,
-      "col": 40,
+      "col": 42,
       "text": "│  ",
       "style": {
         "fg": "#e0e2ea",
@@ -1030,7 +1030,7 @@
     },
     {
       "row": 10,
-      "col": 43,
+      "col": 45,
       "text": " ",
       "style": {
         "fg": "#8cf8f7",
@@ -1039,7 +1039,7 @@
     },
     {
       "row": 10,
-      "col": 44,
+      "col": 46,
       "text": " · Fast  ",
       "style": {
         "fg": "#e0e2ea",
@@ -1048,7 +1048,7 @@
     },
     {
       "row": 10,
-      "col": 53,
+      "col": 55,
       "text": "variant",
       "style": {
         "fg": "#9b9ea4",
@@ -1058,15 +1058,15 @@
     },
     {
       "row": 10,
-      "col": 60,
-      "text": "                                                               ",
+      "col": 62,
+      "text": "                                                           ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 10,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -1075,8 +1075,8 @@
     },
     {
       "row": 10,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -1130,7 +1130,7 @@
     {
       "row": 11,
       "col": 19,
-      "text": " = T;                ",
+      "text": " = T;                  ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -1138,7 +1138,7 @@
     },
     {
       "row": 11,
-      "col": 40,
+      "col": 42,
       "text": "│  ",
       "style": {
         "fg": "#e0e2ea",
@@ -1147,7 +1147,7 @@
     },
     {
       "row": 11,
-      "col": 43,
+      "col": 45,
       "text": " ",
       "style": {
         "fg": "#8cf8f7",
@@ -1156,7 +1156,7 @@
     },
     {
       "row": 11,
-      "col": 44,
+      "col": 46,
       "text": " · Slow",
       "style": {
         "fg": "#e0e2ea",
@@ -1165,7 +1165,7 @@
     },
     {
       "row": 11,
-      "col": 51,
+      "col": 53,
       "text": "(u8)",
       "style": {
         "fg": "#9b9ea4",
@@ -1174,7 +1174,7 @@
     },
     {
       "row": 11,
-      "col": 55,
+      "col": 57,
       "text": "  ",
       "style": {
         "fg": "#e0e2ea",
@@ -1183,7 +1183,7 @@
     },
     {
       "row": 11,
-      "col": 57,
+      "col": 59,
       "text": "variant",
       "style": {
         "fg": "#9b9ea4",
@@ -1193,15 +1193,15 @@
     },
     {
       "row": 11,
-      "col": 64,
-      "text": "                                                           ",
+      "col": 66,
+      "text": "                                                       ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 11,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -1210,8 +1210,8 @@
     },
     {
       "row": 11,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -1228,7 +1228,7 @@
     {
       "row": 12,
       "col": 4,
-      "text": "                                    ",
+      "text": "                                      ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -1236,7 +1236,7 @@
     },
     {
       "row": 12,
-      "col": 40,
+      "col": 42,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -1245,30 +1245,11 @@
     },
     {
       "row": 12,
-      "col": 41,
+      "col": 43,
       "text": "▾",
       "style": {
         "fg": "#8cf8f7",
         "bg": "#07080d"
-      }
-    },
-    {
-      "row": 12,
-      "col": 42,
-      "text": " ",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 12,
-      "col": 43,
-      "text": "⊃",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d",
-        "bold": true
       }
     },
     {
@@ -1283,6 +1264,25 @@
     {
       "row": 12,
       "col": 45,
+      "text": "⊃",
+      "style": {
+        "fg": "#e0e2ea",
+        "bg": "#07080d",
+        "bold": true
+      }
+    },
+    {
+      "row": 12,
+      "col": 46,
+      "text": " ",
+      "style": {
+        "fg": "#e0e2ea",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 12,
+      "col": 47,
       "text": "impl",
       "style": {
         "fg": "#e0e2ea",
@@ -1292,7 +1292,7 @@
     },
     {
       "row": 12,
-      "col": 49,
+      "col": 51,
       "text": " ",
       "style": {
         "fg": "#e0e2ea",
@@ -1301,7 +1301,7 @@
     },
     {
       "row": 12,
-      "col": 50,
+      "col": 52,
       "text": "Default",
       "style": {
         "fg": "#8cf8f7",
@@ -1310,7 +1310,7 @@
     },
     {
       "row": 12,
-      "col": 57,
+      "col": 59,
       "text": " for ",
       "style": {
         "fg": "#e0e2ea",
@@ -1320,7 +1320,7 @@
     },
     {
       "row": 12,
-      "col": 62,
+      "col": 64,
       "text": "MyStruct<i32>  ",
       "style": {
         "fg": "#e0e2ea",
@@ -1329,7 +1329,7 @@
     },
     {
       "row": 12,
-      "col": 77,
+      "col": 79,
       "text": "impl trait",
       "style": {
         "fg": "#9b9ea4",
@@ -1339,15 +1339,15 @@
     },
     {
       "row": 12,
-      "col": 87,
-      "text": "                                    ",
+      "col": 89,
+      "text": "                                ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 12,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -1356,8 +1356,8 @@
     },
     {
       "row": 12,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -1411,7 +1411,7 @@
     {
       "row": 13,
       "col": 15,
-      "text": "(&self) -> T {           ",
+      "text": "(&self) -> T {             ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -1419,7 +1419,7 @@
     },
     {
       "row": 13,
-      "col": 40,
+      "col": 42,
       "text": "│  ",
       "style": {
         "fg": "#e0e2ea",
@@ -1428,26 +1428,8 @@
     },
     {
       "row": 13,
-      "col": 43,
-      "text": " ",
-      "style": {
-        "fg": "#8cf8f7",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 13,
-      "col": 44,
-      "text": " ",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 13,
       "col": 45,
-      "text": "ⓜ",
+      "text": " ",
       "style": {
         "fg": "#8cf8f7",
         "bg": "#07080d"
@@ -1465,6 +1447,24 @@
     {
       "row": 13,
       "col": 47,
+      "text": "ⓜ",
+      "style": {
+        "fg": "#8cf8f7",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 13,
+      "col": 48,
+      "text": " ",
+      "style": {
+        "fg": "#e0e2ea",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 13,
+      "col": 49,
       "text": "default",
       "style": {
         "fg": "#8cf8f7",
@@ -1473,7 +1473,7 @@
     },
     {
       "row": 13,
-      "col": 54,
+      "col": 56,
       "text": "() -> Self",
       "style": {
         "fg": "#9b9ea4",
@@ -1482,7 +1482,7 @@
     },
     {
       "row": 13,
-      "col": 64,
+      "col": 66,
       "text": "  ",
       "style": {
         "fg": "#e0e2ea",
@@ -1491,7 +1491,7 @@
     },
     {
       "row": 13,
-      "col": 66,
+      "col": 68,
       "text": "method",
       "style": {
         "fg": "#9b9ea4",
@@ -1501,15 +1501,15 @@
     },
     {
       "row": 13,
-      "col": 72,
-      "text": "                                                   ",
+      "col": 74,
+      "text": "                                               ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 13,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -1518,8 +1518,8 @@
     },
     {
       "row": 13,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -1573,7 +1573,7 @@
     {
       "row": 14,
       "col": 21,
-      "text": "<U: Copy>(u: U) -> ",
+      "text": "<U: Copy>(u: U) -> U ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -1581,7 +1581,7 @@
     },
     {
       "row": 14,
-      "col": 40,
+      "col": 42,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -1590,30 +1590,11 @@
     },
     {
       "row": 14,
-      "col": 41,
+      "col": 43,
       "text": "▸",
       "style": {
         "fg": "#8cf8f7",
         "bg": "#2c2e33"
-      }
-    },
-    {
-      "row": 14,
-      "col": 42,
-      "text": " ",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#2c2e33"
-      }
-    },
-    {
-      "row": 14,
-      "col": 43,
-      "text": "⊃",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#2c2e33",
-        "bold": true
       }
     },
     {
@@ -1628,6 +1609,25 @@
     {
       "row": 14,
       "col": 45,
+      "text": "⊃",
+      "style": {
+        "fg": "#e0e2ea",
+        "bg": "#2c2e33",
+        "bold": true
+      }
+    },
+    {
+      "row": 14,
+      "col": 46,
+      "text": " ",
+      "style": {
+        "fg": "#e0e2ea",
+        "bg": "#2c2e33"
+      }
+    },
+    {
+      "row": 14,
+      "col": 47,
       "text": "impl<T>",
       "style": {
         "fg": "#eef1f8",
@@ -1637,7 +1637,7 @@
     },
     {
       "row": 14,
-      "col": 52,
+      "col": 54,
       "text": " Shape",
       "style": {
         "fg": "#eef1f8",
@@ -1646,7 +1646,7 @@
     },
     {
       "row": 14,
-      "col": 58,
+      "col": 60,
       "text": "<T>",
       "style": {
         "fg": "#8cf8f7",
@@ -1655,7 +1655,7 @@
     },
     {
       "row": 14,
-      "col": 61,
+      "col": 63,
       "text": " for ",
       "style": {
         "fg": "#e0e2ea",
@@ -1665,7 +1665,7 @@
     },
     {
       "row": 14,
-      "col": 66,
+      "col": 68,
       "text": "MyStruct<T>",
       "style": {
         "fg": "#e0e2ea",
@@ -1674,7 +1674,7 @@
     },
     {
       "row": 14,
-      "col": 77,
+      "col": 79,
       "text": " [+4] where T: Copy + Display",
       "style": {
         "fg": "#9b9ea4",
@@ -1683,7 +1683,7 @@
     },
     {
       "row": 14,
-      "col": 106,
+      "col": 108,
       "text": "  ",
       "style": {
         "fg": "#e0e2ea",
@@ -1692,7 +1692,7 @@
     },
     {
       "row": 14,
-      "col": 108,
+      "col": 110,
       "text": "impl trait",
       "style": {
         "fg": "#9b9ea4",
@@ -1702,8 +1702,8 @@
     },
     {
       "row": 14,
-      "col": 118,
-      "text": "     ",
+      "col": 120,
+      "text": " ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#2c2e33"
@@ -1711,7 +1711,7 @@
     },
     {
       "row": 14,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -1720,8 +1720,8 @@
     },
     {
       "row": 14,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -1738,7 +1738,7 @@
     {
       "row": 15,
       "col": 4,
-      "text": "            u                       ",
+      "text": "            u                         ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -1746,7 +1746,7 @@
     },
     {
       "row": 15,
-      "col": 40,
+      "col": 42,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -1755,30 +1755,11 @@
     },
     {
       "row": 15,
-      "col": 41,
+      "col": 43,
       "text": "▾",
       "style": {
         "fg": "#8cf8f7",
         "bg": "#07080d"
-      }
-    },
-    {
-      "row": 15,
-      "col": 42,
-      "text": " ",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 15,
-      "col": 43,
-      "text": "⊂",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d",
-        "bold": true
       }
     },
     {
@@ -1793,6 +1774,25 @@
     {
       "row": 15,
       "col": 45,
+      "text": "⊂",
+      "style": {
+        "fg": "#e0e2ea",
+        "bg": "#07080d",
+        "bold": true
+      }
+    },
+    {
+      "row": 15,
+      "col": 46,
+      "text": " ",
+      "style": {
+        "fg": "#e0e2ea",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 15,
+      "col": 47,
       "text": "impl<T: Clone>",
       "style": {
         "fg": "#e0e2ea",
@@ -1802,7 +1802,7 @@
     },
     {
       "row": 15,
-      "col": 59,
+      "col": 61,
       "text": " MyStruct<T>  ",
       "style": {
         "fg": "#e0e2ea",
@@ -1811,7 +1811,7 @@
     },
     {
       "row": 15,
-      "col": 73,
+      "col": 75,
       "text": "impl",
       "style": {
         "fg": "#9b9ea4",
@@ -1821,15 +1821,15 @@
     },
     {
       "row": 15,
-      "col": 77,
-      "text": "                                              ",
+      "col": 79,
+      "text": "                                          ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 15,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -1838,8 +1838,8 @@
     },
     {
       "row": 15,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -1856,7 +1856,7 @@
     {
       "row": 16,
       "col": 4,
-      "text": "        }                           ",
+      "text": "        }                             ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -1864,7 +1864,7 @@
     },
     {
       "row": 16,
-      "col": 40,
+      "col": 42,
       "text": "│  ",
       "style": {
         "fg": "#e0e2ea",
@@ -1873,26 +1873,8 @@
     },
     {
       "row": 16,
-      "col": 43,
-      "text": " ",
-      "style": {
-        "fg": "#8cf8f7",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 16,
-      "col": 44,
-      "text": " ",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 16,
       "col": 45,
-      "text": "ⓜ",
+      "text": " ",
       "style": {
         "fg": "#8cf8f7",
         "bg": "#07080d"
@@ -1910,6 +1892,24 @@
     {
       "row": 16,
       "col": 47,
+      "text": "ⓜ",
+      "style": {
+        "fg": "#8cf8f7",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 16,
+      "col": 48,
+      "text": " ",
+      "style": {
+        "fg": "#e0e2ea",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 16,
+      "col": 49,
       "text": "new",
       "style": {
         "fg": "#8cf8f7",
@@ -1918,7 +1918,7 @@
     },
     {
       "row": 16,
-      "col": 50,
+      "col": 52,
       "text": "(value: T) -> Self",
       "style": {
         "fg": "#9b9ea4",
@@ -1927,7 +1927,7 @@
     },
     {
       "row": 16,
-      "col": 68,
+      "col": 70,
       "text": "  ",
       "style": {
         "fg": "#e0e2ea",
@@ -1936,7 +1936,7 @@
     },
     {
       "row": 16,
-      "col": 70,
+      "col": 72,
       "text": "method",
       "style": {
         "fg": "#9b9ea4",
@@ -1946,15 +1946,15 @@
     },
     {
       "row": 16,
-      "col": 76,
-      "text": "                                               ",
+      "col": 78,
+      "text": "                                           ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 16,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -1963,8 +1963,8 @@
     },
     {
       "row": 16,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -1999,7 +1999,7 @@
     {
       "row": 17,
       "col": 18,
-      "text": "(self.value)          ",
+      "text": "(self.value)            ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -2007,7 +2007,7 @@
     },
     {
       "row": 17,
-      "col": 40,
+      "col": 42,
       "text": "│  ",
       "style": {
         "fg": "#e0e2ea",
@@ -2016,26 +2016,8 @@
     },
     {
       "row": 17,
-      "col": 43,
-      "text": " ",
-      "style": {
-        "fg": "#8cf8f7",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 17,
-      "col": 44,
-      "text": " ",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 17,
       "col": 45,
-      "text": "ⓜ",
+      "text": " ",
       "style": {
         "fg": "#8cf8f7",
         "bg": "#07080d"
@@ -2053,6 +2035,24 @@
     {
       "row": 17,
       "col": 47,
+      "text": "ⓜ",
+      "style": {
+        "fg": "#8cf8f7",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 17,
+      "col": 48,
+      "text": " ",
+      "style": {
+        "fg": "#e0e2ea",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 17,
+      "col": 49,
       "text": "map",
       "style": {
         "fg": "#8cf8f7",
@@ -2061,7 +2061,7 @@
     },
     {
       "row": 17,
-      "col": 50,
+      "col": 52,
       "text": "<U, F>(self, f: F) -> MyStruct<U> where F: FnOnce(T) -> U",
       "style": {
         "fg": "#9b9ea4",
@@ -2070,7 +2070,7 @@
     },
     {
       "row": 17,
-      "col": 107,
+      "col": 109,
       "text": "  ",
       "style": {
         "fg": "#e0e2ea",
@@ -2079,7 +2079,7 @@
     },
     {
       "row": 17,
-      "col": 109,
+      "col": 111,
       "text": "method",
       "style": {
         "fg": "#9b9ea4",
@@ -2089,15 +2089,15 @@
     },
     {
       "row": 17,
-      "col": 115,
-      "text": "        ",
+      "col": 117,
+      "text": "    ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 17,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -2106,8 +2106,8 @@
     },
     {
       "row": 17,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -2124,7 +2124,7 @@
     {
       "row": 18,
       "col": 4,
-      "text": "    }                               ",
+      "text": "    }                                 ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -2132,7 +2132,7 @@
     },
     {
       "row": 18,
-      "col": 40,
+      "col": 42,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -2141,26 +2141,8 @@
     },
     {
       "row": 18,
-      "col": 41,
-      "text": " ",
-      "style": {
-        "fg": "#8cf8f7",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 18,
-      "col": 42,
-      "text": " ",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 18,
       "col": 43,
-      "text": "ƒ",
+      "text": " ",
       "style": {
         "fg": "#8cf8f7",
         "bg": "#07080d"
@@ -2178,6 +2160,24 @@
     {
       "row": 18,
       "col": 45,
+      "text": "ƒ",
+      "style": {
+        "fg": "#8cf8f7",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 18,
+      "col": 46,
+      "text": " ",
+      "style": {
+        "fg": "#e0e2ea",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 18,
+      "col": 47,
       "text": "largest",
       "style": {
         "fg": "#8cf8f7",
@@ -2186,7 +2186,7 @@
     },
     {
       "row": 18,
-      "col": 52,
+      "col": 54,
       "text": "<T: PartialOrd + Copy>(items: &[T]) -> T",
       "style": {
         "fg": "#9b9ea4",
@@ -2195,7 +2195,7 @@
     },
     {
       "row": 18,
-      "col": 92,
+      "col": 94,
       "text": "  ",
       "style": {
         "fg": "#e0e2ea",
@@ -2204,7 +2204,7 @@
     },
     {
       "row": 18,
-      "col": 94,
+      "col": 96,
       "text": "fn",
       "style": {
         "fg": "#9b9ea4",
@@ -2214,15 +2214,15 @@
     },
     {
       "row": 18,
-      "col": 96,
-      "text": "                           ",
+      "col": 98,
+      "text": "                       ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 18,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -2231,8 +2231,8 @@
     },
     {
       "row": 18,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -2249,7 +2249,7 @@
     {
       "row": 19,
       "col": 4,
-      "text": "}                                   ",
+      "text": "}                                     ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -2257,7 +2257,7 @@
     },
     {
       "row": 19,
-      "col": 40,
+      "col": 42,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -2266,7 +2266,7 @@
     },
     {
       "row": 19,
-      "col": 41,
+      "col": 43,
       "text": "▾",
       "style": {
         "fg": "#8cf8f7",
@@ -2275,7 +2275,7 @@
     },
     {
       "row": 19,
-      "col": 42,
+      "col": 44,
       "text": " ▣ inner  ",
       "style": {
         "fg": "#e0e2ea",
@@ -2284,7 +2284,7 @@
     },
     {
       "row": 19,
-      "col": 52,
+      "col": 54,
       "text": "mod",
       "style": {
         "fg": "#9b9ea4",
@@ -2294,15 +2294,15 @@
     },
     {
       "row": 19,
-      "col": 55,
-      "text": "                                                                    ",
+      "col": 57,
+      "text": "                                                                ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 19,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -2311,8 +2311,8 @@
     },
     {
       "row": 19,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -2329,7 +2329,7 @@
     {
       "row": 20,
       "col": 4,
-      "text": "                                    ",
+      "text": "                                      ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -2337,7 +2337,7 @@
     },
     {
       "row": 20,
-      "col": 40,
+      "col": 42,
       "text": "│  ",
       "style": {
         "fg": "#e0e2ea",
@@ -2346,7 +2346,7 @@
     },
     {
       "row": 20,
-      "col": 43,
+      "col": 45,
       "text": " ",
       "style": {
         "fg": "#8cf8f7",
@@ -2355,7 +2355,7 @@
     },
     {
       "row": 20,
-      "col": 44,
+      "col": 46,
       "text": " π LIMIT",
       "style": {
         "fg": "#e0e2ea",
@@ -2364,7 +2364,7 @@
     },
     {
       "row": 20,
-      "col": 52,
+      "col": 54,
       "text": ": u32",
       "style": {
         "fg": "#9b9ea4",
@@ -2373,7 +2373,7 @@
     },
     {
       "row": 20,
-      "col": 57,
+      "col": 59,
       "text": "  ",
       "style": {
         "fg": "#e0e2ea",
@@ -2382,7 +2382,7 @@
     },
     {
       "row": 20,
-      "col": 59,
+      "col": 61,
       "text": "const",
       "style": {
         "fg": "#9b9ea4",
@@ -2392,15 +2392,15 @@
     },
     {
       "row": 20,
-      "col": 64,
-      "text": "                                                           ",
+      "col": 66,
+      "text": "                                                       ",
       "style": {
         "bg": "#07080d"
       }
     },
     {
       "row": 20,
-      "col": 123,
+      "col": 121,
       "text": "│",
       "style": {
         "fg": "#e0e2ea",
@@ -2409,8 +2409,8 @@
     },
     {
       "row": 20,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -2437,7 +2437,7 @@
     {
       "row": 21,
       "col": 8,
-      "text": "<T: Clone> MyStruct<T> {        ",
+      "text": "<T: Clone> MyStruct<T> {          ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -2445,34 +2445,8 @@
     },
     {
       "row": 21,
-      "col": 40,
-      "text": "│",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 21,
-      "col": 41,
-      "text": " ",
-      "style": {
-        "fg": "#4f5258",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 21,
       "col": 42,
-      "text": "                                                                                 ",
-      "style": {
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 21,
-      "col": 123,
-      "text": "│",
+      "text": "╰─────────────────────────────────────────────────────────",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#07080d"
@@ -2480,8 +2454,27 @@
     },
     {
       "row": 21,
-      "col": 124,
-      "text": "                                         ",
+      "col": 100,
+      "text": " treesitter · ? help ",
+      "style": {
+        "fg": "#e0e2ea",
+        "bg": "#07080d",
+        "bold": true
+      }
+    },
+    {
+      "row": 21,
+      "col": 121,
+      "text": "╯",
+      "style": {
+        "fg": "#e0e2ea",
+        "bg": "#07080d"
+      }
+    },
+    {
+      "row": 21,
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -2554,7 +2547,7 @@
     {
       "row": 22,
       "col": 18,
-      "text": "(value: T) -> Self {  ",
+      "text": "(value: T) -> Self {                                                                                    ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -2562,43 +2555,8 @@
     },
     {
       "row": 22,
-      "col": 40,
-      "text": "│",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 22,
-      "col": 41,
-      "text": " ",
-      "style": {
-        "fg": "#4f5258",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 22,
-      "col": 42,
-      "text": "                                                                                 ",
-      "style": {
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 22,
-      "col": 123,
-      "text": "│",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 22,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -2615,7 +2573,7 @@
     {
       "row": 23,
       "col": 4,
-      "text": "        Self { value }              ",
+      "text": "        Self { value }                                                                                                ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -2623,43 +2581,8 @@
     },
     {
       "row": 23,
-      "col": 40,
-      "text": "│",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 23,
-      "col": 41,
-      "text": " ",
-      "style": {
-        "fg": "#4f5258",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 23,
-      "col": 42,
-      "text": "                                                                                 ",
-      "style": {
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 23,
-      "col": 123,
-      "text": "│",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 23,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -2676,7 +2599,7 @@
     {
       "row": 24,
       "col": 4,
-      "text": "    }                               ",
+      "text": "    }                                                                                                                 ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -2684,43 +2607,8 @@
     },
     {
       "row": 24,
-      "col": 40,
-      "text": "│",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 24,
-      "col": 41,
-      "text": " ",
-      "style": {
-        "fg": "#4f5258",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 24,
-      "col": 42,
-      "text": "                                                                                 ",
-      "style": {
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 24,
-      "col": 123,
-      "text": "│",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 24,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -2737,7 +2625,7 @@
     {
       "row": 25,
       "col": 4,
-      "text": "                                    ",
+      "text": "                                                                                                                      ",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -2745,43 +2633,8 @@
     },
     {
       "row": 25,
-      "col": 40,
-      "text": "│",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 25,
-      "col": 41,
-      "text": " ",
-      "style": {
-        "fg": "#4f5258",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 25,
-      "col": 42,
-      "text": "                                                                                 ",
-      "style": {
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 25,
-      "col": 123,
-      "text": "│",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 25,
-      "col": 124,
-      "text": "                                         ",
+      "col": 122,
+      "text": "                                           ",
       "style": {
         "bg": "#14161b"
       }
@@ -2854,7 +2707,7 @@
     {
       "row": 26,
       "col": 18,
-      "text": "<U, F>(self, f: F) -> ",
+      "text": "<U, F>(self, f: F) -> MyStruct<U>",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -2862,43 +2715,8 @@
     },
     {
       "row": 26,
-      "col": 40,
-      "text": "│",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 26,
-      "col": 41,
-      "text": " ",
-      "style": {
-        "fg": "#4f5258",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 26,
-      "col": 42,
-      "text": "                                                                                 ",
-      "style": {
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 26,
-      "col": 123,
-      "text": "│",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 26,
-      "col": 124,
-      "text": "                                         ",
+      "col": 51,
+      "text": "                                                                                                                  ",
       "style": {
         "bg": "#14161b"
       }
@@ -2934,51 +2752,7 @@
     {
       "row": 27,
       "col": 13,
-      "text": "                           ",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#14161b"
-      }
-    },
-    {
-      "row": 27,
-      "col": 40,
-      "text": "│",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 27,
-      "col": 41,
-      "text": " ",
-      "style": {
-        "fg": "#4f5258",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 27,
-      "col": 42,
-      "text": "                                                                                 ",
-      "style": {
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 27,
-      "col": 123,
-      "text": "│",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 27,
-      "col": 124,
-      "text": "                                         ",
+      "text": "                                                                                                                                                        ",
       "style": {
         "bg": "#14161b"
       }
@@ -2995,7 +2769,7 @@
     {
       "row": 28,
       "col": 4,
-      "text": "        F: FnOnce(T) -> U,          ",
+      "text": "        F: FnOnce(T) -> U,",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -3003,43 +2777,8 @@
     },
     {
       "row": 28,
-      "col": 40,
-      "text": "│",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 28,
-      "col": 41,
-      "text": " ",
-      "style": {
-        "fg": "#4f5258",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 28,
-      "col": 42,
-      "text": "                                                                                 ",
-      "style": {
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 28,
-      "col": 123,
-      "text": "│",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 28,
-      "col": 124,
-      "text": "                                         ",
+      "col": 30,
+      "text": "                                                                                                                                       ",
       "style": {
         "bg": "#14161b"
       }
@@ -3056,7 +2795,7 @@
     {
       "row": 29,
       "col": 4,
-      "text": "    {                               ",
+      "text": "    {",
       "style": {
         "fg": "#e0e2ea",
         "bg": "#14161b"
@@ -3064,36 +2803,8 @@
     },
     {
       "row": 29,
-      "col": 40,
-      "text": "╰─────────────────────────────────────────────────────────────",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 29,
-      "col": 102,
-      "text": " treesitter · ? help ",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#14161b",
-        "bold": true
-      }
-    },
-    {
-      "row": 29,
-      "col": 123,
-      "text": "╯",
-      "style": {
-        "fg": "#e0e2ea",
-        "bg": "#07080d"
-      }
-    },
-    {
-      "row": 29,
-      "col": 124,
-      "text": "                                         ",
+      "col": 9,
+      "text": "                                                                                                                                                            ",
       "style": {
         "bg": "#14161b"
       }
@@ -3206,17 +2917,9 @@
     {
       "row": 34,
       "col": 0,
-      "text": "/impl<T> Shape                                                                                                                                     12,1          All",
+      "text": "/impl<T> Shape                                                                                                                                     12,1           All",
       "style": {
         "fg": "#e0e2ea",
-        "bg": "#14161b"
-      }
-    },
-    {
-      "row": 34,
-      "col": 164,
-      "text": " ",
-      "style": {
         "bg": "#14161b"
       }
     }
