@@ -138,7 +138,9 @@ cmd 'lua require("qzss").setup({layout={float={relative="win"}}}); _G.qzss_ancho
 cmd "vsplit tests/fixtures/ts/sample.ts"
 cmd "lua vim.api.nvim_set_current_win(_G.qzss_anchor)"
 cmd "QzssFloat"
-check "window-relative float opened" "qzss · sample.yaml"
+# the float is 20 cells wide here: the title drops the qzss name, keeps the file
+check "window-relative float opened" "─ sample.yaml ─"
+check "narrow float footer keeps whole parts" "─ treesitter ╯"
 keys ':lua vim.api.nvim_win_close(require("qzss").get_view().source_winid,true)' Enter
 check "float retargeted after external source close" "qzss · sample.ts"
 keys ':lua local v=require("qzss").get_view(); print("anchor="..tostring(v.source_winid==vim.api.nvim_win_get_config(v.winid).win).." focus="..tostring(v.focused))' Enter
