@@ -65,6 +65,9 @@ M.defaults = {
   collapse_level = nil,
   -- Follow the source cursor in the outline
   follow_cursor = true,
+  -- Move the source cursor to the symbol under the outline cursor as you
+  -- move through the outline (no <CR> needed); focus stays in the outline
+  autojump = false,
   -- Refresh delay after edits (ms)
   update_delay = 150,
   -- Close the sidebar after jumping with <CR> (float: see layout.float.close_on_jump)
@@ -209,6 +212,9 @@ function M.validate(o)
   end
   if f.title ~= nil and type(f.title) ~= "boolean" and type(f.title) ~= "string" then
     fail("layout.float.title: expected boolean or string")
+  end
+  if type(o.autojump) ~= "boolean" then
+    fail("autojump: expected boolean")
   end
   if type(o.close_on_jump) ~= "boolean" then
     fail("close_on_jump: expected boolean")

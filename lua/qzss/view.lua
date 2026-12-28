@@ -537,6 +537,9 @@ function M.render(v)
       pcall(api.nvim_win_set_cursor, v.win, { r, 0 })
     end
   end
+  if v.auto_id == nil then
+    M.mark_row(v) -- the row the first render starts on is not an autojump
+  end
   -- a float that grew to show every row must not stay scrolled
   if v.content and not msg and #lines <= api.nvim_win_get_height(v.win) then
     api.nvim_win_call(v.win, function()
@@ -576,7 +579,26 @@ function M.follow(v, force)
   local r = sym and row_of(v, sym)
   if r and (force or api.nvim_get_current_win() ~= v.win) then
     pcall(api.nvim_win_set_cursor, v.win, { r, 0 })
+    M.mark_row(v)
   end
+end
+
+--- Remember the symbol of the cursor row as "already shown", so a cursor
+--- that qzss placed itself (follow, re-render) never triggers an autojump.
+function M.mark_row(v)
+  local sym = current_row_sym(v)
+  v.auto_id = sym and sym.id or nil
+end
+
+--- `autojump`: the outline cursor reached another symbol; show it in the
+--- source window and keep focus in the outline. Returns true when it moved.
+function M.autojump(v)
+  local sym = current_row_sym(v)
+  if not sym or sym.id == v.auto_id then
+    return false
+  end
+  v.auto_id = sym.id
+  return M.jump_row(v, true) ~= nil
 end
 
 local function normal_wins(tab, except)

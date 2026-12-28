@@ -150,6 +150,8 @@ Defaults: >lua
       filter_kinds = {},         -- { typescript = { "Class", "Interface" } }
       collapse_level = nil,      -- collapse nodes deeper than this initially
       follow_cursor = true,
+      autojump = false,          -- true: moving in the outline moves the
+                                 -- source cursor to that symbol (no <CR>)
       update_delay = 150,
       close_on_jump = false,     -- global; an explicit float option overrides it
       toggle_key = nil,
