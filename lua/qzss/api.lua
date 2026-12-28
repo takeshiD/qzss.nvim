@@ -324,6 +324,12 @@ local function create_autocmds()
   end)
   au({ "CursorMoved", "CursorMovedI" }, function(ev)
     local v = view.get()
+    if v and ev.buf == v.buf and api.nvim_get_current_win() == v.win then
+      if config.options.autojump then
+        view.autojump(v)
+      end
+      return
+    end
     if v and ev.buf == v.src and config.options.follow_cursor and api.nvim_get_current_win() ~= v.win then
       if api.nvim_win_get_config(api.nvim_get_current_win()).relative == "" then
         v.src_win = api.nvim_get_current_win()

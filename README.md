@@ -94,6 +94,7 @@ Keys in the outline, sidebar or float (press `?` to see them):
 | --- | --- |
 | `<CR>` | Jump to the symbol (the float then closes; `layout.float.close_on_jump`) |
 | `p` | Preview: move the source cursor, keep focus in the outline |
+| `j` `k` ... | With `autojump = true`: every cursor move previews the symbol it lands on |
 | `o` `za` `<Tab>` | Toggle fold |
 | `zo` `l` / `zc` `h` | Open / close fold (`h` on a leaf closes its parent) |
 | `zR` / `zM` | Open all / close all |
@@ -132,6 +133,7 @@ require("qzss").setup({
   filter_kinds = {},                   -- per filetype, e.g. { typescript = { "Class", "Interface" } }
   collapse_level = nil,                -- collapse nodes deeper than this on first open
   follow_cursor = true,
+  autojump = false,                    -- true: moving in the outline moves the source cursor (no <CR>)
   update_delay = 150,                  -- ms after an edit
   close_on_jump = false,               -- inherited by float unless layout.float.close_on_jump overrides it
   toggle_key = nil,                    -- e.g. "<leader>o"
@@ -200,6 +202,12 @@ LSP detail instead of the syntax signature:
 
 ```lua
 require("qzss").setup({ detail_source = "lsp" })
+```
+
+Jump as you move, like aerial.nvim's `autojump` (no `<CR>` needed; focus stays in the outline, `<CR>` still moves into the source):
+
+```lua
+require("qzss").setup({ autojump = true })
 ```
 
 ### Float layout

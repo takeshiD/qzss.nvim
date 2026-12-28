@@ -1069,5 +1069,45 @@ do
   T.ok(not ok and not tostring(e):find("api.lua", 1, true), "errors: message does not blame qzss's api.lua", tostring(e))
 end
 
+---------------------------------------------------------------- autojump
+do
+  local function moved() -- what Neovim fires after a real cursor move
+    api.nvim_exec_autocmds("CursorMoved", { buffer = api.nvim_get_current_buf() })
+  end
+  T.ok(errmsg(qzss.setup, { autojump = 1 }):find("qzss: invalid option autojump", 1, true), "autojump must be a boolean")
+  for _, mode in ipairs({ "sidebar", "float" }) do
+    reset({ autojump = true, layout = mode })
+    local _, src_win = edit(RS)
+    api.nvim_win_set_cursor(src_win, { 30, 4 })
+    vim.cmd("Qzss")
+    local v = qzss.get_view()
+    moved()
+    T.same(api.nvim_win_get_cursor(src_win), { 30, 4 }, mode .. ": opening the outline does not move the source cursor")
+    goto_row(v.winid, "impl Default for MyStruct")
+    moved()
+    T.eq(api.nvim_win_get_cursor(src_win)[1], 19, mode .. ": moving to a row jumps the source to that symbol")
+    T.ok(api.nvim_get_current_win() == v.winid and qzss.is_open({ mode = mode }), mode .. ": focus stays in the outline, which stays open")
+    api.nvim_win_set_cursor(src_win, { 3, 0 })
+    moved()
+    T.eq(api.nvim_win_get_cursor(src_win)[1], 3, mode .. ": the same row does not jump again")
+    -- leaving and coming back: the outline followed the source, no jump back
+    api.nvim_set_current_win(src_win)
+    api.nvim_win_set_cursor(src_win, { 42, 0 })
+    api.nvim_exec_autocmds("CursorMoved", { buffer = api.nvim_win_get_buf(src_win) })
+    api.nvim_set_current_win(v.winid)
+    moved()
+    T.eq(api.nvim_win_get_cursor(src_win)[1], 42, mode .. ": re-entering the outline keeps the source cursor")
+    qzss.close()
+  end
+  reset()
+  local _, src_win = edit(RS)
+  vim.cmd("Qzss")
+  goto_row(qzss.get_view().winid, "impl Default for MyStruct")
+  moved()
+  T.eq(api.nvim_win_get_cursor(src_win)[1], 1, "autojump is off by default")
+  qzss.close()
+  reset()
+end
+
 vim.notify = real_notify
 T.finish()
